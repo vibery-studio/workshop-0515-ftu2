@@ -1,0 +1,2884 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI × Đổi mới sáng tạo trong DN — 14 case + bản đồ phiên dịch sang Tư duy thiết kế · FTU2</title>
+<meta name="description" content="Workshop slides cho bộ môn FTU2 (Quản trị): AI cho đổi mới sáng tạo trong DN — 14 case theo 4 mảng kinh doanh + 1 meta-view 2x2 phiên dịch sang các bước Tư duy thiết kế." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* =========================================================================
+     FTU2 deck — institutional brand, editorial-academic, restrained.
+     Single accent: FTU red #cc0000. No competing colors.
+     ========================================================================= */
+  :root {
+    --red: #cc0000;
+    --red-soft: #fff5f5;
+    --red-line: #b30000;
+    --charcoal: #1a1a1a;
+    --gray-mid: #666666;
+    --gray-soft: #e5e5e5;
+    --gray-line: #d8d6d0;
+    --bg: #fafaf7;
+    --bg-warm: #fff5f5;
+
+    --gradient-keystone: linear-gradient(135deg, #fff5f5 0%, #fafaf7 60%);
+
+    --font-head: "Be Vietnam Pro", Arial, sans-serif;
+    --font-body: "Be Vietnam Pro", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", Menlo, ui-monospace, monospace;
+
+    --max-width: 1180px;
+    --radius: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg); color: var(--charcoal);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* =========================================================================
+     Deck scaffolding — scroll-snap, one slide per viewport
+     ========================================================================= */
+  .deck {
+    scroll-snap-type: y mandatory;
+    overflow-y: auto;
+    height: 100vh;
+  }
+  .slide {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    padding: 80px 6vw 96px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative;
+    border-bottom: 1px solid var(--gray-soft);
+    background: var(--bg);
+  }
+  .slide.gradient {
+    background: var(--gradient-keystone);
+    border-bottom-color: var(--gray-soft);
+  }
+  .slide .wrap {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    width: 100%;
+    display: flex; flex-direction: column;
+  }
+
+  /* =========================================================================
+     Top-right slide number — restrained, mono, charcoal
+     ========================================================================= */
+  .slide-num {
+    position: absolute; top: 28px; right: 6vw;
+    font-family: var(--font-mono);
+    font-size: 12px; font-weight: 500;
+    color: var(--charcoal); opacity: 0.35;
+    letter-spacing: 0.1em;
+  }
+
+  /* =========================================================================
+     Kicker — small uppercase mono, FTU red
+     ========================================================================= */
+  .kicker {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 22px;
+    display: inline-block;
+  }
+  .kicker .dot {
+    color: var(--charcoal); opacity: 0.4;
+    margin: 0 8px;
+  }
+
+  /* =========================================================================
+     Headlines — Be Vietnam Pro, large, tight kerning
+     ========================================================================= */
+  .slide h1 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+    letter-spacing: -0.025em; line-height: 1.05;
+    margin: 0 0 28px;
+    color: var(--charcoal);
+  }
+  .slide h1.display {
+    font-weight: 800;
+    font-size: clamp(2.8rem, 5.6vw, 4.8rem);
+  }
+  .slide h2 {
+    font-family: var(--font-head); font-weight: 600;
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    letter-spacing: -0.015em; line-height: 1.25;
+    margin: 28px 0 14px;
+    color: var(--charcoal);
+  }
+
+  /* The single-keyword red underline accent (one per title) */
+  .red-underline {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+    text-decoration-skip-ink: none;
+  }
+
+  /* Body lede */
+  .slide .lede {
+    font-family: var(--font-body); font-size: 1.4rem; /* >=22pt */
+    font-weight: 400;
+    max-width: 940px;
+    color: var(--charcoal); opacity: 0.88;
+    margin: 0 0 20px;
+    line-height: 1.55;
+  }
+  .slide .lede.big { font-size: 1.55rem; max-width: 1000px; }
+  .slide .lede.muted { color: var(--gray-mid); opacity: 1; }
+
+  /* =========================================================================
+     Big quote / statement layout
+     ========================================================================= */
+  .bigquote {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
+    line-height: 1.18;
+    color: var(--charcoal);
+    max-width: 1080px;
+    margin: 0 auto;
+    letter-spacing: -0.02em;
+  }
+  .bigquote.center { text-align: center; }
+  .bigquote .attrib {
+    display: block;
+    font-family: var(--font-mono); font-weight: 500;
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gray-mid); margin-top: 32px;
+  }
+
+  /* =========================================================================
+     Hero slide (slide 1) — image right, type left
+     ========================================================================= */
+  .hero-grid {
+    display: grid; grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .hero-grid .hero-text { max-width: 540px; }
+  .hero-grid h1 {
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    line-height: 1.08;
+    margin-bottom: 24px;
+  }
+  .hero-grid .hero-sub {
+    font-size: 1.2rem;
+    color: var(--gray-mid);
+    margin-top: 18px;
+    line-height: 1.55;
+  }
+  .hero-grid .speaker-line {
+    font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gray-mid);
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--gray-line);
+    max-width: 360px;
+  }
+  @media (max-width: 880px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* =========================================================================
+     Image placeholder — dashed before image, clean after
+     ========================================================================= */
+  .image-placeholder {
+    border: 1.5px dashed var(--red);
+    background: rgba(204, 0, 0, 0.03);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 12px 0;
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: stretch; justify-content: center;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+  .image-placeholder img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+  .image-placeholder:has(img) {
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  .image-placeholder:has(img) .placeholder-label,
+  .image-placeholder:has(img) .placeholder-prompt {
+    display: none;
+  }
+  .placeholder-label {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); font-weight: 600;
+  }
+  .placeholder-prompt {
+    font-family: var(--font-body); font-size: 0.85rem;
+    color: var(--gray-mid); line-height: 1.5;
+    overflow: hidden;
+  }
+  .image-placeholder.aspect-4x3 { aspect-ratio: 4 / 3; }
+  .image-placeholder.aspect-3x2 { aspect-ratio: 3 / 2; }
+
+  /* =========================================================================
+     Demo frame (slides 4, 7, 10, 12, 16, 17) — clean border, "● CLIP" tag
+     ========================================================================= */
+  .demo-frame {
+    border: 1.5px solid var(--charcoal);
+    border-radius: var(--radius);
+    background: #ffffff;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    margin: 16px 0;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .demo-frame .live-tag {
+    position: absolute; top: 18px; left: 22px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--red);
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 6px 12px;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+  }
+  .demo-frame .live-tag::before {
+    content: "●";
+    color: var(--red);
+    font-size: 10px;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .demo-frame .demo-meta {
+    position: absolute; bottom: 18px; left: 22px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gray-mid);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .demo-frame .demo-placeholder-text {
+    text-align: center;
+    color: var(--gray-mid);
+    font-family: var(--font-body); font-size: 1rem;
+    max-width: 540px;
+    padding: 0 24px;
+    line-height: 1.55;
+  }
+  .demo-frame .demo-placeholder-text strong {
+    display: block;
+    font-family: var(--font-mono); font-weight: 600;
+    color: var(--charcoal); font-size: 0.95rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .demo-frame video {
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .demo-frame img.demo-illus {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    background: #faf7f2;
+    display: block;
+  }
+  .demo-frame .demo-link {
+    position: absolute; bottom: 18px; right: 22px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--red);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 6px 14px;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .demo-frame .demo-link:hover {
+    background: var(--red);
+    color: #ffffff;
+  }
+
+  /* =========================================================================
+     Category-intro slide (3, 6, 9, 11) — gradient bg, large mono code
+     ========================================================================= */
+  .category-card {
+    max-width: 920px;
+    border-top: 3px solid var(--red);
+    padding-top: 36px;
+  }
+  .category-card .cat-code {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 14px; letter-spacing: 0.18em;
+    color: var(--red);
+    margin-bottom: 32px;
+    display: block;
+  }
+  .category-card h1 {
+    font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+    margin-bottom: 22px;
+    line-height: 1.08;
+  }
+  .category-card .case-count {
+    font-family: var(--font-mono); font-size: 0.9rem;
+    color: var(--gray-mid); letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 8px; margin-bottom: 28px;
+  }
+  .category-card .case-count strong {
+    color: var(--charcoal); font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .category-card .case-list {
+    display: flex; flex-wrap: wrap; gap: 10px 14px;
+    margin: 28px 0 0; padding: 0;
+    list-style: none;
+  }
+  .category-card .case-list li {
+    font-family: var(--font-mono); font-size: 0.85rem;
+    color: var(--charcoal);
+    padding: 6px 12px;
+    border: 1px solid var(--gray-line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    letter-spacing: 0.04em;
+  }
+  .category-card .case-list li.deep {
+    border-color: var(--red);
+    color: var(--red);
+    font-weight: 600;
+  }
+  .category-card .case-list li.deep::before {
+    content: "● ";
+    color: var(--red);
+    margin-right: 4px;
+  }
+  .category-card .case-list li:not(.deep)::before {
+    content: "○ ";
+    color: var(--charcoal);
+    margin-right: 4px;
+  }
+
+  /* Category-intro split layout: text left, image right */
+  .cat-split {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .cat-split { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* =========================================================================
+     Demo slide layout — title left, demo-frame full width below
+     ========================================================================= */
+  .demo-slide-header {
+    display: flex; align-items: baseline; gap: 18px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-slide-header .case-id {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.9rem; letter-spacing: 0.1em;
+    color: var(--red);
+    background: var(--red-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    text-transform: uppercase;
+  }
+  .demo-slide-header .dt-chip {
+    font-family: var(--font-mono); font-weight: 500;
+    font-size: 0.78rem; letter-spacing: 0.08em;
+    color: var(--charcoal);
+    background: #ffffff;
+    border: 1px solid var(--charcoal);
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    text-transform: uppercase;
+  }
+  .demo-slide-header .dt-chip strong {
+    color: var(--red); font-weight: 700;
+  }
+  .demo-slide-header .dt-chip em {
+    font-style: normal;
+    color: var(--gray-mid);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 0.74rem;
+    margin-left: 4px;
+  }
+  .demo-slide h1 {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    margin: 0 0 14px;
+    line-height: 1.15;
+  }
+  .demo-slide .pain-line {
+    font-family: var(--font-body); font-size: 1.15rem;
+    color: var(--gray-mid);
+    margin: 0 0 20px;
+    max-width: 920px;
+    line-height: 1.5;
+  }
+  .demo-slide .delta {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.95rem; letter-spacing: 0.06em;
+    color: var(--charcoal);
+    margin-top: 18px;
+    display: inline-block;
+  }
+  .demo-slide .delta .arrow {
+    color: var(--red); margin: 0 10px;
+  }
+  .demo-slide .delta .from { color: var(--gray-mid); text-decoration: line-through; }
+  .demo-slide .delta .to { color: var(--red); }
+
+  /* =========================================================================
+     Name-drop grid (slides 5, 8) — 4-up or 2-up case mini-cards
+     ========================================================================= */
+  .namedrop-grid {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .namedrop-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .namedrop-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 880px) {
+    .namedrop-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .namedrop-grid.cols-2 { grid-template-columns: 1fr; }
+  }
+  .case-card {
+    border: 1px solid var(--gray-line);
+    border-radius: var(--radius);
+    padding: 22px 22px 20px;
+    background: #ffffff;
+    display: flex; flex-direction: column;
+    transition: border-color 0.2s ease;
+  }
+  .case-card:hover { border-color: var(--red); }
+  .case-card .c-id {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.78rem; letter-spacing: 0.12em;
+    color: var(--red);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .case-card .c-title {
+    font-family: var(--font-head); font-weight: 600;
+    font-size: 1.08rem;
+    color: var(--charcoal);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .case-card .c-desc {
+    font-family: var(--font-body); font-size: 0.9rem;
+    color: var(--gray-mid);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .case-card.large {
+    padding: 28px 28px 24px;
+  }
+  .case-card.large .c-title { font-size: 1.3rem; margin-bottom: 14px; }
+  .case-card.large .c-desc { font-size: 1rem; }
+
+  /* =========================================================================
+     IMAGE EDIT-CHAIN CASCADE (slide 13 · C10)
+     3 images at different sizes, overlapping, with red iteration arrows.
+     Visual story: "change ONE thing, keep architecture." Cascade IS the demo.
+     ========================================================================= */
+  .editchain-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    margin: 14px 0 6px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .editchain-stage .edit-img {
+    position: absolute;
+    border: 1.5px solid var(--charcoal);
+    box-shadow: 0 12px 32px rgba(26, 26, 26, 0.18);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .editchain-stage .edit-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .editchain-stage .edit-1 {
+    top: 4%; left: 0;
+    width: 42%; aspect-ratio: 9 / 16;
+    transform: rotate(-2.5deg);
+    z-index: 1;
+  }
+  .editchain-stage .edit-2 {
+    top: 14%; left: 36%;
+    width: 38%; aspect-ratio: 9 / 16;
+    transform: rotate(1.5deg);
+    z-index: 2;
+    border-color: var(--red);
+  }
+  .editchain-stage .edit-3 {
+    top: 8%; right: 0;
+    width: 38%; aspect-ratio: 16 / 9;
+    transform: rotate(-1deg);
+    z-index: 3;
+  }
+  .editchain-stage .edit-label {
+    position: absolute;
+    top: 8px; left: 8px;
+    background: rgba(255,255,255,0.95);
+    color: var(--charcoal);
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--gray-line);
+  }
+  .editchain-stage .edit-2 .edit-label { color: var(--red); border-color: var(--red); }
+  .editchain-stage .edit-flow {
+    position: absolute;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    background: var(--bg);
+    padding: 4px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(26,26,26,0.12);
+    z-index: 10;
+  }
+  .editchain-stage .flow-1 { top: 36%; left: 34%; transform: rotate(8deg); }
+  .editchain-stage .flow-2 { top: 50%; left: 64%; transform: rotate(-12deg); }
+
+  /* =========================================================================
+     VIDEO ORCHESTRATION (slide 14 · C11)
+     3 small "input" videos on left curve flowing into 1 final reel on right.
+     All auto-play muted/looping. Story: many tools → 1 final reel.
+     ========================================================================= */
+  .orchestra-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    margin: 14px 0 6px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .orchestra-stage video {
+    position: absolute;
+    border: 1.5px solid var(--charcoal);
+    box-shadow: 0 8px 20px rgba(26,26,26,0.18);
+    border-radius: 4px;
+    background: #000;
+    display: block;
+  }
+  .orchestra-stage .input-1 {
+    top: 4%; left: 2%;
+    width: 22%; aspect-ratio: 16 / 9;
+    transform: rotate(-3deg);
+    z-index: 1;
+  }
+  .orchestra-stage .input-2 {
+    top: 32%; left: 8%;
+    width: 20%; aspect-ratio: 9 / 16;
+    transform: rotate(2deg);
+    z-index: 2;
+  }
+  .orchestra-stage .input-3 {
+    bottom: 6%; left: 2%;
+    width: 22%; aspect-ratio: 16 / 9;
+    transform: rotate(-2deg);
+    z-index: 1;
+  }
+  .orchestra-stage .final-reel {
+    top: 50%; right: 4%;
+    transform: translateY(-50%);
+    width: 32%; aspect-ratio: 9 / 16;
+    border-color: var(--red);
+    border-width: 2.5px;
+    z-index: 5;
+    box-shadow: 0 16px 36px rgba(204,0,0,0.20);
+  }
+  .orchestra-stage .vid-label {
+    position: absolute;
+    background: rgba(255,255,255,0.95);
+    color: var(--charcoal);
+    font-family: var(--font-mono); font-size: 9px; font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--gray-line);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .orchestra-stage .lbl-1 { top: 6%; left: 4%; }
+  .orchestra-stage .lbl-2 { top: 33%; left: 10%; }
+  .orchestra-stage .lbl-3 { bottom: 8%; left: 4%; }
+  .orchestra-stage .lbl-final {
+    top: 50%; right: 6%; transform: translateY(calc(-100% - 110px));
+    background: var(--red); color: #fff; border-color: var(--red);
+    font-weight: 700; letter-spacing: 0.1em;
+    padding: 5px 10px;
+  }
+  .orchestra-stage .flow {
+    position: absolute;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    color: var(--red);
+    background: var(--bg);
+    padding: 3px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(26,26,26,0.1);
+    z-index: 10;
+  }
+  .orchestra-stage .flow-a { top: 12%; left: 30%; transform: rotate(15deg); }
+  .orchestra-stage .flow-b { top: 47%; left: 33%; }
+  .orchestra-stage .flow-c { bottom: 12%; left: 30%; transform: rotate(-15deg); }
+  .orchestra-stage .conductor {
+    position: absolute;
+    top: 50%; left: 47%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gray-mid);
+    background: var(--bg-warm);
+    padding: 5px 10px;
+    border: 1px dashed var(--red);
+    border-radius: 999px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* =========================================================================
+     DOWNSIDE GRID (slide 18 · Mặt sau · 5 lý do AI deployment thất bại)
+     5 risk cards in a 3+2 grid. Eye-grab stat at top, name, 1-line gloss, source.
+     Third credibility move (joining Q4 honest + X1 off-map).
+     ========================================================================= */
+  .downside-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 24px;
+  }
+  @media (max-width: 880px) {
+    .downside-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 580px) {
+    .downside-grid { grid-template-columns: 1fr; }
+  }
+  .ds-card {
+    border: 1px solid var(--gray-line);
+    border-top: 3px solid var(--red);
+    border-radius: var(--radius);
+    background: #ffffff;
+    padding: 22px 22px 18px;
+    display: flex; flex-direction: column;
+    min-height: 200px;
+  }
+  .ds-stat {
+    font-family: var(--font-head); font-weight: 800;
+    font-size: 2.2rem; letter-spacing: -0.03em;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .ds-stat .ds-unit {
+    font-size: 1rem; font-weight: 600;
+    color: var(--charcoal); opacity: 0.7;
+    letter-spacing: 0;
+    margin-left: 4px;
+  }
+  .ds-name {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .ds-gloss {
+    font-family: var(--font-body); font-size: 0.92rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+    flex-grow: 1;
+    margin-bottom: 12px;
+  }
+  .ds-source {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--gray-mid);
+    margin-top: auto;
+    line-height: 1.4;
+    padding-top: 8px;
+    border-top: 1px solid var(--gray-soft);
+  }
+  .ds-source a {
+    color: var(--gray-mid);
+    text-decoration: underline;
+    text-decoration-color: var(--gray-line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: color 0.15s ease;
+  }
+  .ds-source a:hover {
+    color: var(--red);
+    text-decoration-color: var(--red);
+  }
+  .ds-source .method {
+    display: block;
+    color: var(--gray-mid); opacity: 0.65;
+    font-size: 0.62rem;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  /* =========================================================================
+     SLIDE concept-align — 3-up concept cards with illus image on top
+     Context window · Skill · MCP (inserted before pipeline slide)
+     ========================================================================= */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-top: 12px;
+  }
+  @media (max-width: 880px) {
+    .concept-grid { grid-template-columns: 1fr; }
+  }
+  .concept-card {
+    border: 1px solid var(--gray-line);
+    border-top: 3px solid var(--red);
+    border-radius: var(--radius);
+    background: #ffffff;
+    padding: 0 0 20px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .concept-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #faf7f2;
+    border-bottom: 1px solid var(--gray-line);
+    overflow: hidden;
+  }
+  .concept-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .concept-name {
+    font-family: var(--font-head); font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--red);
+    letter-spacing: -0.02em;
+    padding: 18px 22px 8px;
+  }
+  .concept-metaphor {
+    font-size: 1rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+    padding: 0 22px 12px;
+  }
+  .concept-why {
+    font-size: 0.92rem;
+    color: var(--charcoal); opacity: 0.78;
+    line-height: 1.5;
+    padding: 0 22px;
+    border-top: 1px dashed var(--gray-line);
+    padding-top: 12px;
+    margin-top: auto;
+  }
+  .concept-why em { font-style: italic; color: var(--red); opacity: 1; }
+
+  /* =========================================================================
+     INTRO ABOUT ME (slide 2) — avatar + 3-line creds + 4 metric chips
+     ========================================================================= */
+  .me-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .me-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+  .me-avatar {
+    width: 240px; height: 240px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1.5px solid var(--gray-line);
+    display: block;
+  }
+  .me-handle {
+    margin-top: 14px;
+    font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--gray-mid);
+    line-height: 1.6;
+  }
+  .me-handle .red { color: var(--red); }
+  .me-body h1 {
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
+    margin: 0 0 6px;
+  }
+  .me-tagline {
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 22px;
+  }
+  .me-lede {
+    font-family: var(--font-body); font-size: 1.15rem;
+    color: var(--charcoal);
+    line-height: 1.55;
+    margin: 0 0 24px;
+    max-width: 640px;
+  }
+  .me-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 0 0 24px;
+  }
+  @media (max-width: 720px) {
+    .me-metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+  .me-metric {
+    border: 1px solid var(--gray-line);
+    border-top: 2px solid var(--red);
+    border-radius: var(--radius);
+    padding: 14px 14px 12px;
+    background: #ffffff;
+  }
+  .me-metric .num {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.6rem; letter-spacing: -0.02em;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .me-metric .label {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gray-mid);
+    line-height: 1.4;
+  }
+  .me-roles {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .me-roles li {
+    font-family: var(--font-body); font-size: 0.98rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+    padding-left: 16px;
+    position: relative;
+  }
+  .me-roles li::before {
+    content: "●";
+    color: var(--red);
+    font-size: 0.55rem;
+    position: absolute;
+    left: 0; top: 0.7em;
+  }
+  .me-roles li strong { font-weight: 600; }
+  .me-roles li .meta {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.04em;
+    margin-left: 8px;
+  }
+
+  /* =========================================================================
+     AGENDA (slide 3) — Part A + Part B side-by-side, with timing
+     ========================================================================= */
+  .agenda-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 24px;
+  }
+  @media (max-width: 880px) {
+    .agenda-grid { grid-template-columns: 1fr; gap: 28px; }
+  }
+  .agenda-col {
+    border-top: 3px solid var(--red);
+    padding-top: 24px;
+  }
+  .agenda-col .part-label {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .agenda-col .part-title {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--charcoal);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .agenda-col .part-time {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+  }
+  .agenda-col ul {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .agenda-col li {
+    font-family: var(--font-body); font-size: 1rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+    display: flex; gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-soft);
+  }
+  .agenda-col li:last-child { border-bottom: none; }
+  .agenda-col li .icon {
+    flex-shrink: 0;
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.78rem; letter-spacing: 0.04em;
+    color: var(--red);
+    width: 28px;
+  }
+  .agenda-col li strong { font-weight: 600; color: var(--charcoal); }
+
+  /* =========================================================================
+     PIPELINE DIAGRAM (slide 17) — me → jobs-to-tasks → task-extractor
+     The 3-skill chain that makes the 4-step pipeline real.
+     Track B keystone — primary screenshot for Part B.
+     ========================================================================= */
+  .pipeline-wrap {
+    display: flex; flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1100px;
+    margin: 16px auto 0;
+  }
+  .pipeline-row {
+    display: grid;
+    grid-template-columns: 1fr 36px 1fr 36px 1fr;
+    gap: 0;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 880px) {
+    .pipeline-row {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .pipeline-row .arrow { display: none; }
+  }
+  .pipe-card {
+    background: #ffffff;
+    border: 1.5px solid var(--charcoal);
+    border-top: 3px solid var(--red);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    display: flex; flex-direction: column;
+    transition: transform 0.15s ease;
+    position: relative;
+  }
+  .pipe-card .pipe-cmd {
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 0.9rem; letter-spacing: 0.04em;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .pipe-card .pipe-name {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .pipe-card .pipe-tagline {
+    font-family: var(--font-body); font-size: 0.88rem;
+    color: var(--gray-mid);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .pipe-card .pipe-output {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--charcoal);
+    background: var(--bg);
+    border: 1px solid var(--gray-line);
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-top: auto;
+    align-self: flex-start;
+  }
+  .pipeline-row .arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red);
+    font-family: var(--font-mono); font-size: 1.4rem; font-weight: 600;
+  }
+  .pipeline-end {
+    margin-top: 22px;
+    padding: 18px 22px;
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
+    border-radius: 0 4px 4px 0;
+    font-family: var(--font-body); font-size: 1rem;
+    color: var(--charcoal);
+    line-height: 1.55;
+  }
+  .pipeline-end strong { color: var(--red); font-weight: 600; }
+  .pipeline-illus {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto 18px;
+    display: block;
+    background: #faf7f2;
+    border: 1px solid var(--gray-line);
+    border-radius: var(--radius);
+  }
+  .pipeline-legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--charcoal);
+  }
+  @media (max-width: 880px) {
+    .pipeline-legend { grid-template-columns: 1fr 1fr; }
+  }
+  .pipeline-legend span {
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--gray-line);
+    border-top: 2px solid var(--red);
+    border-radius: 4px;
+  }
+  .pipeline-legend code {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    color: var(--red); font-weight: 600;
+  }
+  .pipeline-legend strong {
+    display: block;
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 0.95rem;
+    margin: 2px 0;
+  }
+  .pipeline-legend .legend-end {
+    background: var(--red-soft);
+    border-color: var(--red);
+    border-top-color: var(--red);
+  }
+  .pipeline-legend .legend-end strong { color: var(--red); }
+
+  /* =========================================================================
+     CAPABILITY LIST (slide 14) — Có · 7 việc | KHÔNG · 5 việc
+     The PRIMARY teaching artifact. Two-column credibility move.
+     ========================================================================= */
+  .capabilities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .capabilities { grid-template-columns: 1fr; gap: 32px; }
+  }
+  .cap-col {
+    display: flex; flex-direction: column;
+  }
+  .cap-col-head {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.85rem; letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--charcoal);
+    margin-bottom: 18px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  .cap-col-head .verdict {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.6rem; letter-spacing: -0.01em;
+    color: var(--charcoal);
+  }
+  .cap-col.yes .cap-col-head .verdict { color: var(--red); }
+  .cap-col-head .count {
+    margin-left: auto;
+    font-weight: 500; opacity: 0.5;
+  }
+  .cap-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cap-list li {
+    display: flex; gap: 14px;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .cap-list li:last-child { border-bottom: none; }
+  .cap-list .cap-num {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.78rem; color: var(--red);
+    flex-shrink: 0; width: 22px;
+  }
+  .cap-col.no .cap-list .cap-num { color: var(--gray-mid); }
+  .cap-list .cap-body {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .cap-list .cap-name {
+    font-family: var(--font-head); font-weight: 600;
+    font-size: 1.02rem; color: var(--charcoal);
+    line-height: 1.3;
+  }
+  .cap-col.no .cap-list .cap-name { color: var(--gray-mid); }
+  .cap-list .cap-gloss {
+    font-family: var(--font-body); font-size: 0.88rem;
+    color: var(--gray-mid); line-height: 1.45;
+  }
+
+  /* =========================================================================
+     META-VIEW 2x2 (slide 15) — practical companion to capability list
+     ========================================================================= */
+  .meta-view {
+    display: flex; flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .meta-view-head {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .meta-view-head h1 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    margin: 0 0 14px;
+  }
+  .meta-view-head .sub {
+    font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gray-mid);
+  }
+
+  .matrix-wrap {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    grid-template-rows: 28px 28px 1fr;
+    gap: 0;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  /* Top-left corner: empty */
+  /* Row 1 col 2: output title "Output shape →" */
+  .matrix-output-title {
+    grid-row: 1; grid-column: 2;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--charcoal); opacity: 0.55;
+    text-align: center;
+    align-self: end;
+    margin-bottom: 4px;
+  }
+  /* Row 2 col 2: structured | unstructured labels */
+  .matrix-output-axis {
+    grid-row: 2; grid-column: 2;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: end;
+    padding-bottom: 8px;
+  }
+  .matrix-output-axis .label {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gray-mid);
+    text-align: center;
+  }
+  /* Col 1 spanning rows 2-3: input axis (title + 2 row labels stacked) */
+  .matrix-input-axis {
+    grid-row: 2 / 4; grid-column: 1;
+    display: grid; grid-template-rows: auto 1fr 1fr;
+    justify-items: end;
+    padding-right: 14px;
+    padding-top: 36px;
+  }
+  .matrix-input-axis .label-title {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--charcoal); opacity: 0.55;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    align-self: end;
+    justify-self: end;
+    margin-bottom: 8px;
+  }
+  .matrix-input-axis .label {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gray-mid);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    align-self: center;
+    justify-self: end;
+  }
+
+  /* Row 3 col 2: the actual 2×2 matrix */
+  .matrix {
+    grid-row: 3; grid-column: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    border: 1.5px solid var(--charcoal);
+    background: #ffffff;
+    min-height: 480px;
+  }
+  .quadrant {
+    padding: 24px 22px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--gray-soft);
+    border-bottom: 1px solid var(--gray-soft);
+    position: relative;
+  }
+  .quadrant:nth-child(2n) { border-right: none; }
+  .quadrant:nth-child(n+3) { border-bottom: none; }
+
+  .quadrant .q-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .quadrant .q-code {
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--charcoal);
+    letter-spacing: 0.04em;
+  }
+  .quadrant .q-code.q1 { color: var(--red); }
+  .quadrant .q-star {
+    color: var(--red);
+    font-size: 1rem;
+  }
+  .quadrant .q-name {
+    font-family: var(--font-head); font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--charcoal);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .quadrant.q4 .q-name {
+    color: var(--gray-mid);
+    font-style: italic;
+    font-weight: 400;
+  }
+  /* DT-stage translation label — small mono in red, sits under q-name */
+  .quadrant .q-dt {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--red); opacity: 0.85;
+    margin-top: -10px;
+    margin-bottom: 14px;
+  }
+  .quadrant.q4 .q-dt { color: var(--gray-mid); opacity: 0.7; }
+  .quadrant ul {
+    margin: 0; padding: 0;
+    list-style: none;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .quadrant li {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--charcoal);
+    line-height: 1.45;
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: 0.02em;
+  }
+  .quadrant li::before {
+    content: "";
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .quadrant li.deep::before {
+    background: var(--red);
+    border: 1px solid var(--red);
+  }
+  .quadrant li.namedrop::before {
+    background: #ffffff;
+    border: 1.5px solid var(--charcoal);
+  }
+  .quadrant.q4 .empty-note {
+    color: var(--gray-mid);
+    font-style: italic;
+    font-family: var(--font-body); font-size: 0.88rem;
+    margin-top: 20px;
+  }
+
+  .matrix-legend {
+    margin-top: 28px;
+    display: flex; flex-direction: column; gap: 8px;
+    text-align: center;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.04em;
+  }
+  .matrix-legend .legend-row {
+    display: inline-flex; gap: 28px;
+    justify-content: center; flex-wrap: wrap;
+  }
+  .matrix-legend .legend-row span {
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .matrix-legend .dot-deep {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--red); display: inline-block;
+  }
+  .matrix-legend .dot-namedrop {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ffffff; border: 1.5px solid var(--charcoal);
+    display: inline-block;
+  }
+  .matrix-legend .offmap {
+    font-style: italic;
+    color: var(--gray-mid);
+    margin-top: 4px;
+  }
+  .matrix-legend .offmap-symbol {
+    font-family: var(--font-mono); color: var(--gray-mid);
+    margin-right: 6px;
+  }
+
+  /* =========================================================================
+     QR / setup slide (18)
+     ========================================================================= */
+  .close-grid {
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: 64px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .close-grid { grid-template-columns: 1fr; }
+  }
+  .takeaways {
+    display: flex; flex-direction: column; gap: 20px;
+    margin-top: 28px;
+  }
+  .takeaway {
+    display: flex; gap: 16px;
+    align-items: baseline;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .takeaway:last-child { border-bottom: none; }
+  .takeaway .num {
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 1.4rem; color: var(--red);
+    letter-spacing: 0;
+    flex-shrink: 0;
+    width: 36px;
+  }
+  .takeaway .text {
+    font-family: var(--font-head); font-weight: 500;
+    font-size: 1.2rem;
+    color: var(--charcoal);
+    line-height: 1.4;
+  }
+  .qr-card {
+    background: #ffffff;
+    border: 1.5px solid var(--charcoal);
+    border-radius: var(--radius);
+    padding: 36px;
+    text-align: center;
+  }
+  .qr-card .qr-placeholder {
+    width: 240px; height: 240px;
+    margin: 0 auto 18px;
+    background: var(--gray-soft);
+    border: 1px dashed var(--gray-mid);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .qr-card .qr-label {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.95rem; letter-spacing: 0.1em;
+    color: var(--red); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .qr-card .qr-sub {
+    font-family: var(--font-body); font-size: 0.95rem;
+    color: var(--gray-mid);
+    margin: 0;
+  }
+
+  /* =========================================================================
+     Bridge / framing list slide
+     ========================================================================= */
+  .frame-list {
+    margin: 28px 0 0; padding: 0;
+    list-style: none;
+    display: flex; flex-direction: column; gap: 18px;
+    max-width: 880px;
+  }
+  .frame-list li {
+    display: flex; gap: 22px;
+    align-items: baseline;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .frame-list li:last-child { border-bottom: none; }
+  .frame-list .num {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 1.1rem; color: var(--red);
+    letter-spacing: 0;
+    flex-shrink: 0;
+    width: 28px;
+  }
+  .frame-list .text {
+    font-family: var(--font-body); font-weight: 400;
+    font-size: 1.25rem;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+  .frame-list .text strong {
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  /* =========================================================================
+     Stage strip — speaker layer, hidden with S key, never seen by audience
+     ========================================================================= */
+  .stage-strip {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--charcoal);
+    color: #ffffff;
+    padding: 14px 6vw;
+    font-family: var(--font-body); font-size: 0.92rem;
+    line-height: 1.5;
+    border-top: 2px solid var(--red);
+    transition: transform 0.2s ease;
+  }
+  .stage-strip .beat {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.78rem; letter-spacing: 0.12em;
+    color: var(--red); text-transform: uppercase;
+    margin-right: 14px;
+    display: inline-block;
+  }
+  .stage-strip em {
+    color: #ffffff; font-style: italic; opacity: 0.95;
+  }
+  .stage-strip strong { color: #ffffff; font-weight: 600; }
+  body.hide-stage .stage-strip {
+    transform: translateY(100%);
+  }
+
+  /* =========================================================================
+     Presenter chrome — bottom-right floating bar
+     ========================================================================= */
+  .presenter-bar {
+    position: fixed;
+    bottom: 16px; right: 16px;
+    z-index: 100;
+    display: flex; gap: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--gray-line);
+    border-radius: 999px;
+    padding: 6px 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 11px;
+    align-items: center;
+  }
+  .presenter-bar button {
+    background: transparent;
+    border: none;
+    color: var(--charcoal);
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .presenter-bar button:hover {
+    background: var(--gray-soft);
+  }
+  .presenter-bar #pg {
+    color: var(--gray-mid); padding: 0 8px;
+    border-left: 1px solid var(--gray-line);
+    border-right: 1px solid var(--gray-line);
+    margin: 0 4px;
+    font-weight: 500;
+  }
+  .presenter-bar #modeBadge {
+    color: var(--red); font-weight: 600;
+    padding: 0 8px;
+  }
+  body.hide-stage .presenter-bar {
+    opacity: 0.5;
+  }
+
+  /* =========================================================================
+     Grid overlay (Esc / G)
+     ========================================================================= */
+  .grid-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26, 26, 26, 0.92);
+    z-index: 200;
+    display: none;
+    overflow-y: auto;
+    padding: 48px 5vw;
+  }
+  .grid-overlay.open { display: block; }
+  .grid-overlay .grid-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .grid-overlay .thumb {
+    background: var(--bg);
+    border: 1px solid var(--gray-line);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    font-family: inherit;
+    color: var(--charcoal);
+  }
+  .grid-overlay .thumb:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+  }
+  .grid-overlay .thumb.active {
+    border-color: var(--red);
+    border-width: 2px;
+    background: var(--red-soft);
+  }
+  .grid-overlay .thumb-num {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 0.78rem; color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .grid-overlay .thumb-title {
+    font-family: var(--font-head); font-weight: 500;
+    font-size: 0.95rem; color: var(--charcoal);
+    line-height: 1.3;
+  }
+
+  /* =========================================================================
+     Print
+     ========================================================================= */
+  @media print {
+    .deck { scroll-snap-type: none; height: auto; overflow: visible; }
+    .slide {
+      page-break-after: always; break-after: page;
+      min-height: 100vh; height: 100vh;
+      border-bottom: none;
+    }
+    .stage-strip,
+    .presenter-bar,
+    .grid-overlay { display: none !important; }
+    body { background: #ffffff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- =========================================================================
+     SLIDE 1 — Cover / hero
+     ========================================================================= -->
+<!-- type: hero -->
+<section class="slide gradient" id="slide-1-cover" data-title="Cover">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="kicker">FTU2 · Bộ môn Quản trị · 15.05.2026</div>
+        <h1 class="display">AI × <span class="red-underline">Đổi mới sáng tạo</span> trong doanh nghiệp.</h1>
+        <p class="hero-sub">14 tình huống doanh nghiệp + 1 bản đồ phiên dịch sang Tư duy thiết kế. Mục tiêu là có cùng một khung để trao đổi: AI đang chạm vào bước nào của DT, và phần nào con người vẫn phải giữ.</p>
+        <div class="speaker-line">Toàn (Tony) · Founder · 45 phút</div>
+      </div>
+      <div>
+        <div class="image-placeholder aspect-4x3" data-image-prompt="Editorial-academic on warm off-white: a clean 2x2 grid drawn in fine charcoal lines occupying the right third, with small filled red dots and hollow charcoal dots scattered across the quadrants. To the left, 4 compact 'category cards' stacked vertically — each labeled subtly (Ops, Quyết định, Nội dung, HRM) — connected by thin red threads to the dots in the grid. Restrained, almost diagrammatic.">
+          <img src="images/slide-01-hero-cases-and-meta.png" alt="Cases organized by function with structural meta-view" onerror="this.style.display='none'" />
+          <div class="placeholder-label">Img-1 · Hero</div>
+          <div class="placeholder-prompt">Editorial-academic: 4 category cards on left connected by thin red threads to a 2×2 grid on right. Charcoal lines, restrained color, no faces.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 1 · OPENING · 2 min</span>
+    Honest frame: <em>"Cô Dung mời mình tới chia sẻ về AI cho đổi mới sáng tạo trong doanh nghiệp — và cho Tư duy thiết kế. Mình sẽ kể ngược từ 14 tình huống AI thật mình đã làm gần đây, theo 4 mảng: HRM, Marketing/Nội dung, Vận hành, Ra quyết định. Cuối buổi mình dùng một bản đồ phiên dịch để cùng nhìn lại: mỗi tình huống nằm ở bước nào trong Tư duy thiết kế, AI làm phần nào, và phần nào con người vẫn giữ."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 2 — Intro about me (avatar + credibility metrics + roles)
+     ========================================================================= -->
+<!-- type: intro-me -->
+<section class="slide" id="slide-2-intro-me" data-title="Intro · Tony Bùi">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="me-grid">
+      <div>
+        <img class="me-avatar" src="assets/toan-avatar.jpg" alt="Bùi Nguyễn Quốc Toàn" onerror="this.style.display='none'" />
+        <div class="me-handle">
+          <span class="red">tony@vibery.app</span><br>
+          vibery.app · vantaymedia.com · goha.vn<br>
+          tony.vibery.app
+        </div>
+      </div>
+      <div class="me-body">
+        <div class="me-tagline">AI & Marketing Technology · Agency Operator · Speaker</div>
+        <h1><span class="red-underline">Toàn</span> (Tony)</h1>
+        <p class="me-lede">
+          10+ năm vận hành trong ecosystem digital Việt Nam.
+        </p>
+        <div class="me-metrics">
+          <div class="me-metric"><div class="num">1.000+</div><div class="label">Marketing &<br>tech pros trained</div></div>
+          <div class="me-metric"><div class="num">60–80%</div><div class="label">Daily-task time<br>cut at Van Tay</div></div>
+          <div class="me-metric"><div class="num">5×</div><div class="label">Sản lượng nội dung<br>tăng lên</div></div>
+          <div class="me-metric"><div class="num">100M ₫</div><div class="label">/năm tiết kiệm<br>hạ tầng + license</div></div>
+        </div>
+        <ul class="me-roles">
+          <li><strong>Founder · Vibery Product Studio</strong> — AI-first product studio<span class="meta">2025–nay</span></li>
+          <li><strong>CTO · GOHA Performance Marketing Agency</strong> — Viettel · Vietnam Airlines · Coca-Cola · Vinacapital Foundation<span class="meta">2018–nay</span></li>
+          <li><strong>Founder · Van Tay Media</strong><span class="meta">2014–nay</span></li>
+          <li><strong>MSE in Artificial Intelligence</strong> — FPT University<span class="meta">2024–nay</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 1a · INTRO · 1.5 min</span>
+    <em>"Để anh/chị biết mình là ai trước khi nghe. Mình điều hành 2 agency và 1 studio. Goha làm performance marketing cho khách enterprise như Viettel, Vietnam Airlines, Coca-Cola. Van Tay Media phục vụ hơn 100 khách mỗi năm. Vibery Studio thì xây sản phẩm AI-first. Mình cũng đang học MSE AI ở FPT. Đã đào tạo hơn 1.000 anh/chị làm marketing và công nghệ. Cái mình mang tới hôm nay không phải lý thuyết — là hệ thống mình thật sự dùng, có số thật và có cả thất bại thật."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 3 — Agenda (45 min · Part A + Part B side-by-side)
+     ========================================================================= -->
+<!-- type: agenda -->
+<section class="slide gradient" id="slide-3-agenda" data-title="Agenda · 45 phút">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">45 PHÚT <span class="dot">·</span> 2 PHẦN</div>
+    <h1>Mình sẽ đi qua <span class="red-underline">2 phần</span>.</h1>
+    <p class="lede" style="max-width: 980px; margin-bottom: 8px;">
+      <strong>Phần A:</strong> Tình huống doanh nghiệp &nbsp;·&nbsp; <strong>Phần B:</strong> Hoạt động giảng dạy
+    </p>
+    <p class="lede muted" style="max-width: 980px; margin-bottom: 16px; font-size: 1rem;">
+      Mỗi tình huống ở Phần A đều được nối với Design Thinking: nó gần bước nào trong hành trình hiểu vấn đề, tạo hướng giải, thử nghiệm và kiểm chứng. Cuối Phần A có bản đồ tổng — slide 20.
+    </p>
+
+    <div class="agenda-grid">
+      <div class="agenda-col">
+        <div class="part-label">PART A · 30 phút</div>
+        <div class="part-title">Tình huống + 2 khung nhìn chung.</div>
+        <div class="part-time">14 tình huống · 4 mảng kinh doanh · 7 demo sâu + 7 ví dụ lướt nhanh · 2 khung tổng hợp</div>
+        <ul>
+          <li><span class="icon">▸</span><span><strong>4 mảng kinh doanh:</strong> Vận hành · Ra quyết định · Nội dung · HRM. Mỗi mảng có 1–5 tình huống.</span></li>
+          <li><span class="icon">▸</span><span><strong>X1 ngoài bản đồ:</strong> 1 tình huống mình cố ý để ngoài bản đồ — khi AI KHÔNG phải đáp án.</span></li>
+          <li><span class="icon">★</span><span><strong>12 năng lực AI (CÓ 7 + KHÔNG 5)</strong> — lăng kính chính để thảo luận.</span></li>
+          <li><span class="icon">★</span><span><strong>2×2 dạng việc + phiên dịch sang DT</strong> — bản đồ thực hành để đối chiếu.</span></li>
+        </ul>
+      </div>
+      <div class="agenda-col">
+        <div class="part-label">PART B · 15 phút</div>
+        <div class="part-title">Áp lăng kính đó vào việc của chính anh/chị.</div>
+        <div class="part-time">3-skill pipeline · 2 ví dụ thật · Discord</div>
+        <ul>
+          <li><span class="icon">★</span><span><strong>Pipeline 3 skill</strong> (<code>/me</code> + <code>/jobs-to-tasks</code> + <code>/task-extractor</code>) — một cách đóng gói việc lặp lại thành ngữ cảnh AI.</span></li>
+          <li><span class="icon">▸</span><span><strong>Ví dụ 1:</strong> NotebookLM = công cụ cho một bước nhỏ trong quy trình viết paper.</span></li>
+          <li><span class="icon">▸</span><span><strong>Ví dụ 2:</strong> VinUni 11 team — dùng 3 skill từ đầu đến cuối để ra <code>/team-feedback</code>.</span></li>
+          <li><span class="icon">▸</span><span><strong>Discord bộ môn FTU2</strong> — thư viện skill chung. Một người làm, cả bộ môn dùng.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 1b · AGENDA · 1.5 min</span>
+    <em>"45 phút, 2 phần. Phần A 30 phút — 14 tình huống theo 4 mảng, rồi gom lại bằng 2 khung nhìn chung. Phần B 15 phút — mình chuyển sang nhóm việc của giảng viên và người làm học thuật, demo 3 skill mình đã chuẩn bị sẵn trên một số việc lặp lại. Cuối buổi có Discord cho bộ môn nếu anh/chị muốn tiếp tục trao đổi và chia sẻ cách làm. Ngắn gọn, không AI 101, không quảng cáo tool."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 3 — Cat 1 intro: Vận hành & quy trình
+     ========================================================================= -->
+<!-- type: category-intro -->
+<section class="slide gradient" id="slide-4-cat1-intro" data-title="Cat 1 — Vận hành">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="cat-split">
+      <div class="category-card">
+        <span class="cat-code">CAT · 1 / 4</span>
+        <h1>Vận hành <span class="red-underline">&amp; quy trình</span> nội bộ.</h1>
+        <p class="case-count"><strong>5 tình huống</strong> · 1 demo sâu · 4 ví dụ lướt nhanh</p>
+        <ul class="case-list">
+          <li class="deep">C1 Báo cáo đại lý</li>
+          <li>C2 Hợp đồng đặt cọc</li>
+          <li>C5 Audit agency</li>
+          <li>C7 Scorecard tháng</li>
+          <li>C8 Internal wiki</li>
+        </ul>
+      </div>
+      <div>
+        <div class="image-placeholder aspect-4x3" data-image-prompt="Editorial-academic on warm off-white: a loose stack of mixed-format documents on the left (a spreadsheet page, a PDF page, a Word doc, what looks like a phone screenshot of a chat) — drawn in fine charcoal lines, slightly askew. An arrow in FTU red flows rightward into a clean structured dashboard / table on the right.">
+          <img src="images/slide-03-cat1-ops-documents-to-dashboard.png" alt="Mixed documents to clean dashboard" onerror="this.style.display='none'" />
+          <div class="placeholder-label">Img-2 · Cat 1 accent</div>
+          <div class="placeholder-prompt">Mixed-format docs (xlsx, PDF, Word, chat screenshot) on left → red arrow → clean dashboard on right. Charcoal lines, no faces.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 2 · CATEGORY 1 · 30s</span>
+    <em>"Vận hành là mảng đầu tiên anh/chị chọn trong khảo sát. Có 5 tình huống: báo cáo đại lý, hợp đồng, audit agency, scorecard và internal wiki. Mình sẽ đi sâu 1 tình huống, 4 tình huống còn lại tóm tắt nhanh."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 4 — C1 deep demo: Báo cáo đại lý
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-5-c1-demo" data-title="C1 deep demo">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C1 · Demo sâu</span>
+      <span class="kicker" style="margin: 0;">Cat 1 · Vận hành</span>
+    </div>
+    <h1>Báo cáo đại lý: 30 file lộn xộn <span class="red-underline">→ 1 bảng xếp hạng sạch</span>.</h1>
+    <p class="pain-line">Một dự án BĐS có 30 đại lý phân phối. Mỗi tuần file gửi về đủ kiểu — Excel, PDF, Word, có khi là screenshot Zalo. Sales Admin mất 6 tiếng/tuần để làm ra 1 bảng xếp hạng cho cuộc họp sáng thứ hai.</p>
+    <div class="demo-frame">
+      <div class="live-tag">CLIP</div>
+      <div class="demo-meta">~5 phút · nhấn rõ khoảnh khắc con người ra quyết định</div>
+      <img class="demo-illus" src="images/demo-c1-bao-cao-dai-ly.png" alt="C1 — 30 file mixed-format → 1 leaderboard sạch" />
+    </div>
+    <div class="delta">
+      <span class="from">Làm tay 6 tiếng/tuần</span>
+      <span class="arrow">→</span>
+      <span class="to">AI 8 phút</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 2 · DEEP DEMO 1 · 5 min</span>
+    <em>"Một dự án BĐS, 30 đại lý phân phối, mỗi tuần gửi về đủ kiểu file. Kết quả cần có là một bảng xếp hạng sạch. Sales Admin làm tay 6 tiếng, AI hỗ trợ xuống còn 8 phút."</em> · <strong>Nói chậm ở đoạn con người kiểm tra và quyết định.</strong>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 5 — Cat 1 name-drops: C2 · C5 · C7 · C8
+     ========================================================================= -->
+<!-- type: name-drop-grid -->
+<section class="slide" id="slide-6-cat1-namedrops" data-title="Cat 1 name-drops">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">CAT · 1 <span class="dot">·</span> 4 tình huống <span class="dot">·</span> tóm tắt</div>
+    <h1>4 tình huống Vận hành <span class="red-underline">khác</span> — tóm tắt nhanh.</h1>
+    <div class="namedrop-grid cols-4">
+      <div class="case-card">
+        <div class="c-id">C2</div>
+        <div class="c-title">Hợp đồng đặt cọc</div>
+        <p class="c-desc">Thông tin KH → hợp đồng với 18 chỗ cần điền. Pháp chế 1,5 giờ/HĐ → 8 phút + người duyệt cuối.</p>
+      </div>
+      <div class="case-card">
+        <div class="c-id">C5</div>
+        <div class="c-title">Audit agency review</div>
+        <p class="c-desc">SOW + 12 báo cáo tháng + hoá đơn → danh sách điểm cần audit. Marketing Lead 1 tuần/quý → 1 buổi.</p>
+      </div>
+      <div class="case-card">
+        <div class="c-id">C7</div>
+        <div class="c-title">Scorecard đại lý</div>
+        <p class="c-desc">12 tháng dữ liệu broker → scorecard xếp hạng theo tháng. Sales Lead 1 ngày/tháng → 15 phút.</p>
+      </div>
+      <div class="case-card">
+        <div class="c-id">C8</div>
+        <div class="c-title">Internal wiki Q&amp;A</div>
+        <p class="c-desc">SOP + chính sách rải rác → trả lời câu hỏi nội bộ trong dưới 2 phút. Giảm thời gian cả công ty hỏi qua hỏi lại.</p>
+      </div>
+    </div>
+    <div class="image-placeholder aspect-3x2" style="margin-top: 32px;" data-image-prompt="Editorial-academic on warm off-white: 4 small framed output cards in a 2x2 grid — (top-left) a contract page with red highlight on a price field, (top-right) an audit findings card with a red checkmark, (bottom-left) a ranked leaderboard with a red trophy on row 1, (bottom-right) a Q&A handbook cover. Thin charcoal frames, generous whitespace.">
+      <img src="images/slide-05-cat1-namedrops-4up.png" alt="Four output cards: contract, audit, leaderboard, handbook" onerror="this.style.display='none'" />
+      <div class="placeholder-label">Img-3 · Output 4-up</div>
+      <div class="placeholder-prompt">4 output thumbnails in 2×2: contract / audit / leaderboard / handbook. Thin charcoal frames, red accents only on key elements.</div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 2 cont · 2.5 min</span>
+    <em>"Cùng mảng vận hành còn 4 tình huống khác. Mình chỉ tóm tắt nhanh để anh/chị thấy pattern lặp lại giữa các ngành: đầu vào rời rạc, đầu ra cần có cấu trúc, và con người vẫn giữ điểm quyết định."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 6 — Cat 2 intro: Ra quyết định & phân tích
+     ========================================================================= -->
+<!-- type: category-intro -->
+<section class="slide gradient" id="slide-7-cat2-intro" data-title="Cat 2 — Quyết định">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="cat-split">
+      <div class="category-card">
+        <span class="cat-code">CAT · 2 / 4</span>
+        <h1>Ra <span class="red-underline">quyết định</span> &amp; phân tích.</h1>
+        <p class="case-count"><strong>3 tình huống</strong> · 1 demo sâu · 2 ví dụ lướt nhanh</p>
+        <ul class="case-list">
+          <li class="deep">C6 KH brief</li>
+          <li>X2 Account brief</li>
+          <li>C4 CRM segmentation</li>
+        </ul>
+      </div>
+      <div>
+        <div class="image-placeholder aspect-4x3" data-image-prompt="Editorial-academic on warm off-white: multiple input streams on the left — drawn as flowing labeled ribbons in muted gray (Email, Chat, PDF, CRM notes) — converging through a thin red filter line in the middle, emerging on the right as a single clean 1-page brief document.">
+          <img src="images/slide-06-cat2-streams-to-brief.png" alt="Many input streams to one brief" onerror="this.style.display='none'" />
+          <div class="placeholder-label">Img-4 · Cat 2 accent</div>
+          <div class="placeholder-prompt">Email/Chat/PDF/CRM streams on left → red filter line → 1-page brief on right. Synthesis metaphor, no faces.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 3 · CATEGORY 2 · 30s</span>
+    <em>"Đây là mảng cả 2 anh/chị trong khảo sát đều chọn: ra quyết định và phân tích. Có 3 tình huống: brief khách hàng, brief trước cuộc gọi renewal, và phân nhóm CRM."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 7 — C6 deep demo: KH brief
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-8-c6-demo" data-title="C6 deep demo">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C6 · Demo sâu</span>
+      <span class="kicker" style="margin: 0;">Cat 2 · Quyết định</span>
+      <span class="dt-chip">DT · <strong>Empathize / Define</strong><em>đối chiếu nhiều nguồn trước khi frame vấn đề</em></span>
+    </div>
+    <h1>Brief KH trước cuộc gặp: 38 nguồn đầu vào <span class="red-underline">→ brief 1 trang</span>.</h1>
+    <p class="pain-line">Sales manager phải đọc 20 email + 15 đoạn chat + 3 PDF báo giá đối thủ trước cuộc gặp lúc 2 giờ chiều. 30–45 phút mỗi khách × 5 khách/tuần = gần một ngày làm việc chỉ để chuẩn bị brief.</p>
+    <div class="demo-frame">
+      <div class="live-tag">CLIP</div>
+      <div class="demo-meta">~4 phút · kéo folder vào Cowork → xuất brief Word</div>
+      <img class="demo-illus" src="images/demo-c6-kh-brief.png" alt="C6 — folder KH → brief 1 trang" />
+    </div>
+    <div class="delta">
+      <span class="from">Làm tay 30–45 phút/khách</span>
+      <span class="arrow">→</span>
+      <span class="to">AI 3 phút</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 3 · DEEP DEMO 2 · 4 min</span>
+    <em>"Sales manager đọc 20 email, 15 đoạn chat và 3 PDF báo giá đối thủ trước cuộc gặp lúc 2 giờ chiều. Kết quả cần có là brief 1 trang. Từ 30–45 phút xuống còn khoảng 3 phút."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 8 — Cat 2 name-drops: X2 · C4
+     ========================================================================= -->
+<!-- type: name-drop-grid -->
+<section class="slide" id="slide-9-cat2-namedrops" data-title="Cat 2 name-drops">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">CAT · 2 <span class="dot">·</span> 2 tình huống <span class="dot">·</span> tóm tắt</div>
+    <h1>2 tình huống Ra quyết định <span class="red-underline">khác</span>.</h1>
+    <div class="namedrop-grid cols-2">
+      <div class="case-card large">
+        <div class="c-id">X2 · Workshop khác</div>
+        <div class="c-title">Brief tài khoản trước cuộc gọi gia hạn</div>
+        <p class="c-desc">Đội CSM của một công ty SaaS B2B phải đọc 5 hệ thống (Zendesk, HubSpot, Stripe, Mixpanel, Docs) trước mỗi cuộc gọi gia hạn. Khoảng 15 giờ/tuần chỉ để đọc lại. Skill <code>/account-brief</code> + MCP nối 4 hệ thống → brief 1 trang trong dưới 60 giây. Ranh giới rõ: AI tổng hợp, CSM quyết định upsell hay nhượng bộ.</p>
+      </div>
+      <div class="case-card large">
+        <div class="c-id">C4</div>
+        <div class="c-title">Phân nhóm CRM + nháp email</div>
+        <p class="c-desc">5.000 KH đã mua, mỗi tháng cần cập nhật tiến độ. Trước đây gửi email hàng loạt nên KH chậm thanh toán vẫn nhận email chúc mừng → dễ leo thang. Sau: AI phân nhóm theo trạng thái + viết nháp email đúng giọng. CS kiểm tra nhanh rồi gửi.</p>
+      </div>
+    </div>
+    <div class="image-placeholder aspect-3x2" style="margin-top: 28px;" data-image-prompt="Editorial-academic on warm off-white: 2 large framed output panels side by side — left panel a 'Customer Account Brief' with usage trend + risk score callouts in red, right panel a 'Segmented Email Draft' with 4 distinct customer-segment labels and tone variations.">
+      <img src="images/slide-08-cat2-namedrops-2up.png" alt="Account brief and segmented email draft" onerror="this.style.display='none'" />
+      <div class="placeholder-label">Img-5 · Output 2-up</div>
+      <div class="placeholder-prompt">2 large framed panels: account brief (left, with red callouts) + segmented emails (right, with 4 segment labels).</div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 3 cont · 1 min</span>
+    <em>"X2 là brief tài khoản cho đội CS trước cuộc gọi gia hạn — tình huống từ một công ty SaaS, cùng dạng việc. C4 là phân nhóm CRM và viết nháp email cho 5.000 KH, thay vì gửi một email hàng loạt cho tất cả."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 9 — Cat 3 intro: Sáng tạo nội dung
+     ========================================================================= -->
+<!-- type: category-intro -->
+<section class="slide gradient" id="slide-10-cat3-intro" data-title="Cat 3 — Nội dung">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="cat-split">
+      <div class="category-card">
+        <span class="cat-code">CAT · 3 / 4</span>
+        <h1>Sáng tạo <span class="red-underline">nội dung</span> &amp; truyền thông.</h1>
+        <p class="case-count"><strong>4 tình huống</strong> · 4 walkthrough · mảng trực quan nhất</p>
+        <ul class="case-list">
+          <li class="deep">C3 KB → Sales handbook</li>
+          <li class="deep">C9 Docs → Landing page đã deploy</li>
+          <li class="deep">C10 Chuỗi chỉnh ảnh giữ đúng brand</li>
+          <li class="deep">C11 30s video reel · multi-tool orchestration</li>
+        </ul>
+      </div>
+      <div>
+        <div class="image-placeholder aspect-4x3" data-image-prompt="Editorial-academic on warm off-white: scattered raw inputs on the left — SOP pages, policy memos, sales scripts, FAQ fragments — drawn in fine charcoal as overlapping rectangles. They funnel rightward into a single bound book / handbook with a red spine label.">
+          <img src="images/slide-09-cat3-content-handbook.png" alt="Scattered inputs woven into a handbook" onerror="this.style.display='none'" />
+          <div class="placeholder-label">Img-6 · Cat 3 accent</div>
+          <div class="placeholder-prompt">Scattered SOP/policy/script fragments on left → bound handbook with red spine on right. Weaving metaphor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 4 · CATEGORY 3 · 30s</span>
+    <em>"Trong khảo sát vòng đầu, mảng này cũng được chọn. Mình có 4 tình huống trực quan; tình huống đầu tiên là biến knowledge base rời rạc thành handbook Q&amp;A 30 trang cho hơn 1.000 sales đại lý."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 10 — C3 walkthrough: KB → Sales handbook
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-11-c3-walkthrough" data-title="C3 walkthrough">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C3 · Walkthrough</span>
+      <span class="kicker" style="margin: 0;">Cat 3 · Nội dung</span>
+      <span class="dt-chip">DT · <strong>Define → Ideate</strong><em>gom nhóm phản đối → tạo hướng trả lời</em></span>
+    </div>
+    <h1>1.000 sales × 30 phản đối thường gặp × 0 chuẩn hoá <span class="red-underline">= hỗn loạn</span>.</h1>
+    <p class="pain-line">Hơn 1.000 sales đại lý gặp KH mỗi ngày. Mỗi cuộc có thể gặp 5–10 phản đối. Không có handbook Q&amp;A chuẩn → mỗi sales tự trả lời một kiểu → 1.000 câu chuyện khác nhau, thương hiệu thiếu nhất quán, rủi ro pháp lý cao. Training 200–300 triệu/quý nhưng khó nhân rộng.</p>
+    <div class="demo-frame">
+      <div class="live-tag">OUTPUT</div>
+      <div class="demo-meta">~2.5 phút · xem các trang handbook PDF</div>
+      <img class="demo-illus" src="images/demo-c3-objection.png" alt="C3 — chaos objection → handbook structured" />
+    </div>
+    <div class="delta">
+      <span class="from">Training 200–300tr/quý + thương hiệu thiếu nhất quán</span>
+      <span class="arrow">→</span>
+      <span class="to">1 handbook có cấu trúc + cập nhật hằng quý</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 4 · DEEP DEMO 3 (light) · 2.5 min</span>
+    <em>"1.000 sales, 30 phản đối thường gặp, nhưng không có chuẩn trả lời chung. AI đọc SOP và chính sách, rồi giúp dựng handbook 30 trang có cấu trúc. Mình show output bên dưới."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 12 — C9 walkthrough: Documents → Live landing page (visual demo)
+     The crowd-pleaser. Faculty browse the live URL on their phones.
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-12-c9-landingpage" data-title="C9 walkthrough · Landing page">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C9 · Walkthrough · LIVE URL</span>
+      <span class="kicker" style="margin: 0;">Cat 3 · Nội dung</span>
+      <span class="dt-chip">DT · <strong>Prototype</strong><em>biến brief thành artifact để kiểm tra</em></span>
+    </div>
+    <h1>1 folder Drive → 1 landing page <span class="red-underline">tra cứu dành cho đại lý</span>.</h1>
+    <p class="pain-line">Đầu vào là một bộ tài liệu khách gửi — brand brief, PDF nội dung, ảnh villa, dữ liệu sản phẩm. Cách làm thường cần 1 designer + 1 developer + 1 PM trong khoảng 2 tuần. Mình dựng bằng Claude Code desktop trong 1 buổi — không phải Figma, không phải mockup. Đây là một trang web thật, đã deploy lên Cloudflare Pages, có URL live trên slide.</p>
+    <div class="demo-frame">
+      <div class="live-tag">● LIVE</div>
+      <div class="demo-meta">~3 phút · build từ bundle docs → deploy Cloudflare Pages</div>
+      <img class="demo-illus" src="images/demo-c9-landing.png" alt="C9 — Drive folder → landing page" />
+      <a class="demo-link" href="https://20ca8800.maia-villa-agents.pages.dev/" target="_blank" rel="noopener">20ca8800.maia-villa-agents.pages.dev ↗</a>
+    </div>
+    <div class="delta">
+      <span class="from">~2 tuần · designer + dev + PM</span>
+      <span class="arrow">→</span>
+      <span class="to">1 buổi · 1 người + Claude Code · URL chạy thật</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 4 cont · DEEP DEMO 3b (visual) · 3 min</span>
+    <em>"Landing page này mình dựng bằng Claude Code desktop. Đầu vào là một mớ tài liệu khách gửi: brand brief, ảnh villa, nội dung sản phẩm. Mình không làm Figma, không làm mockup. Claude Code đọc tài liệu, viết HTML/CSS rồi deploy lên Cloudflare Pages. Một buổi là có trang chạy thật; link ở trên để kiểm tra trực tiếp nếu cần. Đây là Q2: tổng hợp tài liệu rời rạc thành một output trải nghiệm được. Nếu đặt trong ngữ cảnh Marketing-Truyền thông, điểm đáng bàn là từ một brief khách hàng, AI có thể đi tới một landing page thật — chứ không chỉ dừng ở bản trình bày PDF."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 13 — C10 walkthrough: Image edit-chain (visual demo)
+     Multi-turn image editing — preserve brand, change just one variable.
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-13-c10-image-editchain" data-title="C10 walkthrough · Image edit-chain">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C10 · Walkthrough · IMAGE</span>
+      <span class="kicker" style="margin: 0;">Cat 3 · Nội dung</span>
+      <span class="dt-chip">DT · <strong>Prototype</strong><em>tạo biến thể có kiểm soát</em></span>
+    </div>
+    <h1>Chuỗi chỉnh ảnh: <span class="red-underline">đổi 1 biến</span>, brand giữ nguyên.</h1>
+    <p class="pain-line">Marketing thường cần một ảnh ở nhiều sắc thái — sáng / chiều / tối; nội thất / ngoại thất; trời mưa / trời khô. Nếu chụp lại thì tốn lịch và ngân sách. Với chuỗi chỉnh ảnh bằng AI (GPT Image 2 nhiều lượt): lấy ảnh gốc + 1 lệnh đổi, ví dụ "đổi nắng chiều vàng sang chiều xanh" → giữ nguyên kiến trúc, chỉ đổi đúng biến đó. Có thể lặp nhiều lần.</p>
+    <div class="editchain-stage">
+      <div class="edit-img edit-1">
+        <span class="edit-label">v1 · golden hour</span>
+        <img src="assets/maia-refs/s03-editchain-1-sunset.png" alt="Original villa at golden hour" />
+      </div>
+      <span class="edit-flow flow-1">đổi · sky → #1A5F7A</span>
+      <div class="edit-img edit-2">
+        <span class="edit-label">v2 · blue hour</span>
+        <img src="assets/maia-refs/s03-editchain-2-bluehour.png" alt="Same villa, blue hour" />
+      </div>
+      <span class="edit-flow flow-2">đổi · aspect + add boat</span>
+      <div class="edit-img edit-3">
+        <span class="edit-label">v3 · 16:9 + boat</span>
+        <img src="assets/maia-refs/s03-editchain-3-bluehour-16x9-boat.png" alt="Wide aspect with boat" />
+      </div>
+    </div>
+    <div class="delta">
+      <span class="from">Chụp lại · tốn lịch + ngân sách + 1-2 ngày</span>
+      <span class="arrow">→</span>
+      <span class="to">Chuỗi chỉnh ảnh · 30 giây/biến thể · giữ đúng brand</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 4 cont · DEEP DEMO 3c (visual) · 3 min</span>
+    <em>"Vẫn là mảng nội dung, nhưng chuyển từ chữ sang hình. Điểm quan trọng là chỉnh nhiều lượt: giữ ảnh gốc, mỗi lượt chỉ đổi một biến. Đây vẫn là Q2 — tổng hợp và biến đổi đầu vào rời rạc — nhưng output là hình ảnh. Nếu nhìn bằng ngôn ngữ Design Thinking, chỗ đáng bàn không phải prompt hay hay dở, mà là tiêu chí nào giúp giữ được tính nhất quán thương hiệu qua nhiều biến thể."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 14 — C11 walkthrough: 30-second video reel (multi-tool orchestration)
+     The orchestration story: Claude Project conducts Leonardo + ElevenLabs + CapCut.
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-14-c11-video-reel" data-title="C11 walkthrough · Video reel">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">C11 · Walkthrough · VIDEO</span>
+      <span class="kicker" style="margin: 0;">Cat 3 · Nội dung</span>
+      <span class="dt-chip">DT · <strong>Prototype</strong><em>storytelling + tiêu chí kiểm tra</em></span>
+    </div>
+    <h1>Reel 30 giây: <span class="red-underline">1 brief</span> → 4 công cụ phối hợp.</h1>
+    <p class="pain-line">Sales đại lý gửi 1 dòng brief: "Reel hoàng hôn cho cặp đôi, 30s." Cách sản xuất thường là agency làm 3-5 ngày, 5-10tr/reel. Luồng AI: Claude Project điều phối 4 công cụ song song — Leonardo.AI (2 shot video), ElevenLabs (voiceover tiếng Việt), CapCut (dựng). Output gồm 4 artifact trung gian (2 prompt EN, 1 script voiceover VN, 1 sequence note, 1 rubric tự kiểm) → 5 phút edit cuối → reel 1080×1920 sẵn sàng đăng.</p>
+    <div class="orchestra-stage">
+      <video class="input-1" src="assets/maia-refs/Mai-Intro-1080p.mp4" autoplay muted loop playsinline></video>
+      <span class="vid-label lbl-1">shot 1 · place reveal</span>
+
+      <video class="input-2" src="assets/maia-refs/mc-2.mp4" autoplay muted loop playsinline></video>
+      <span class="vid-label lbl-2">MC ảo · Heygen + 11Labs</span>
+
+      <video class="input-3" src="assets/maia-refs/maia-view-vertical.mp4" autoplay muted loop playsinline></video>
+      <span class="vid-label lbl-3">b-roll · vertical</span>
+
+      <span class="flow flow-a">→</span>
+      <span class="flow flow-b">→</span>
+      <span class="flow flow-c">→</span>
+
+      <span class="conductor">Claude Project · conductor</span>
+
+      <video class="final-reel" src="assets/maia-refs/V-FINAL-reel-mc-ao-overview.mp4" autoplay muted loop playsinline></video>
+      <span class="vid-label lbl-final">30s reel · ready post</span>
+    </div>
+    <div class="delta">
+      <span class="from">Agency · 3-5 ngày · 5-10tr/reel</span>
+      <span class="arrow">→</span>
+      <span class="to">Sales tự tạo · 1 buổi · gần 0₫/reel</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 4 cont · DEEP DEMO 3d (visual) · 3 min</span>
+    <em>"Tình huống này quan trọng vì cho thấy khái niệm điều phối nhiều công cụ. Claude Project không tự làm video; nó giống người điều phối — tách brief thành 4 việc chuyên biệt rồi giao cho 4 công cụ khác nhau: Leonardo làm hình/video, ElevenLabs làm giọng, CapCut dựng. Đây là Q2 (tổng hợp brief) cộng với Q4 (lớp nối giữa các công cụ). Điều đáng nhìn không chỉ là reel cuối cùng, mà là các artifact trung gian: brief được tách ra sao, công cụ nào làm phần nào, và tiêu chí kiểm tra là gì."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 15 — Cat 4 intro: HRM / Tuyển dụng (synthetic — credibility move)
+     ========================================================================= -->
+<!-- type: category-intro -->
+<section class="slide gradient" id="slide-15-cat4-intro" data-title="Cat 4 — HRM">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="cat-split">
+      <div class="category-card">
+        <span class="cat-code">CAT · 4 / 4 <span class="dot">·</span> SYNTHETIC</span>
+        <h1>HRM <span class="red-underline">/ Tuyển dụng</span>.</h1>
+        <p class="case-count"><strong>1 tình huống</strong> · dữ liệu giả lập, nói rõ ngay từ đầu</p>
+        <ul class="case-list">
+          <li class="deep">H1 Recruiting first-pass</li>
+        </ul>
+        <p class="lede" style="margin-top: 24px; font-size: 1.05rem; color: var(--gray-mid);">
+          Phần HRM cần một ví dụ riêng, nhưng các tình huống thật mình có hôm nay chủ yếu đến từ ngành BĐS, không có dữ liệu HRM riêng. Vì vậy mình tạo một tình huống giả lập để minh hoạ dạng việc — và nói rõ đây không phải dữ liệu khách thật.
+        </p>
+      </div>
+      <div>
+        <div class="image-placeholder aspect-4x3" data-image-prompt="Editorial-academic on warm off-white: a stack of 50 CV pages drawn in fine charcoal on the left, slightly fanned out, mostly anonymized (no faces). On the right, a clean shortlist of 5 names with red dots beside each. A thin red dotted line connects the stack to the shortlist.">
+          <img src="images/slide-11-cat4-hrm-cvs-shortlist.png" alt="50 CVs filtered to top 5 shortlist" onerror="this.style.display='none'" />
+          <div class="placeholder-label">Img-7 · Cat 4 accent</div>
+          <div class="placeholder-prompt">50 CV stack (left, no faces) → red dotted line → shortlist of 5 with red dots (right). 5 question sets below shortlist.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 5 · CATEGORY 4 · 30s</span>
+    <em>"Phần HRM cần một ví dụ riêng, nhưng các tình huống thật mình có hôm nay chủ yếu đến từ ngành BĐS, không có dữ liệu HRM riêng. Vì vậy mình tạo một tình huống giả lập: sàng lọc tuyển dụng vòng đầu. Dữ liệu trong demo là mình tự tạo, không phải dữ liệu khách thật. Mục đích là minh hoạ dạng việc, không giả vờ đây là case khách hàng thật."</em> · <strong>First credibility move.</strong>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 12 — H1 deep demo: Recruiting first-pass
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-16-h1-demo" data-title="H1 deep demo">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">H1 · Demo giả lập</span>
+      <span class="kicker" style="margin: 0;">Cat 4 · HRM</span>
+    </div>
+    <h1>50 CV → shortlist top 5 <span class="red-underline">+ câu hỏi cá nhân hoá</span>.</h1>
+    <p class="pain-line">Recruiter cho một vị trí marketing mid-size nhận 50 CV. Sàng lọc mất 2 ngày, soạn câu hỏi riêng cho top-5 mất thêm 1 ngày. Shortlist sai → phỏng vấn không hiệu quả → phải mở thêm vòng tuyển.</p>
+    <div class="demo-frame">
+      <div class="live-tag">CLIP</div>
+      <div class="demo-meta">~3 phút · dữ liệu giả lập, nói rõ ngay từ đầu</div>
+      <img class="demo-illus" src="images/demo-h1-cv-shortlist.png" alt="H1 — 50 CV → shortlist top 5 + câu hỏi" />
+    </div>
+    <div class="delta">
+      <span class="from">Tay 3 ngày</span>
+      <span class="arrow">→</span>
+      <span class="to">AI 6 phút + recruiter quyết shortlist</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 5 · DEEP DEMO 4 · 3 min</span>
+    <em>"50 CV → shortlist được xếp hạng + câu hỏi phỏng vấn riêng cho top-5. Recruiter thường mất 2 ngày sàng lọc và 1 ngày soạn câu hỏi. AI hỗ trợ xuống còn 6 phút. Nhưng người vẫn quyết shortlist và duyệt câu hỏi — đó là ranh giới cứng."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 13 — X1 off-map: khi AI KHÔNG phải đáp án
+     ========================================================================= -->
+<!-- type: bigquote -->
+<section class="slide" id="slide-17-x1-credibility" data-title="X1 off-map">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">X1 <span class="dot">·</span> OFF-MAP <span class="dot">·</span> CREDIBILITY MOVE</div>
+    <div class="bigquote">
+      Còn 1 case mình bỏ <span class="red-underline">ngoài map</span>.<br><br>
+      Founder muốn build tool AI để soạn báo giá. Mình cùng họ frame lại — hoá ra bottleneck không phải soạn báo giá (30 phút), mà là chờ <em>duyệt giá</em> (2 ngày).
+      <span class="attrib">AI không sửa được bước duyệt. Dùng AI đúng là biết khi nào KHÔNG nên dùng.</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 6 · CREDIBILITY MOVE · 2 min</span>
+    <em>"Còn 1 tình huống mình cố ý để ngoài bản đồ. Một công ty SaaS muốn build tool AI để soạn báo giá. Mình cùng họ frame lại — hoá ra bottleneck không phải soạn báo giá, vì phần đó chỉ mất 30 phút; bottleneck thật là chờ duyệt giá, mất 2 ngày. AI không sửa được bước duyệt. Dùng AI đúng là biết khi nào không nên dùng."</em> · <strong>Second credibility move.</strong>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 18 — MẶT SAU · 5 lý do AI deployment thất bại
+     Third credibility move. Real stats, real sources. Mirrors the case-list
+     by showing the failure side of the same industry.
+     ========================================================================= -->
+<!-- type: downside-grid -->
+<section class="slide" id="slide-18-downside" data-title="Mặt sau · 5 lý do AI thất bại">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">MẶT SAU <span class="dot">·</span> CREDIBILITY MOVE #3</div>
+    <h1>5 lý do AI deployment <span class="red-underline">thất bại</span> trong DN.</h1>
+    <p class="lede" style="max-width: 980px; margin-bottom: 8px;">
+      14 tình huống vừa rồi là phần thắng. Nhưng cùng ngành, mặt sau lớn hơn nhiều. Nếu chỉ nhìn phần demo thành công thì bức tranh bị lệch: AI projects cần được đánh giá như một thay đổi tổ chức, không chỉ như một tool mới.
+      &nbsp;·&nbsp; <a href="refs/sources.html" target="_blank" style="color: var(--red); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-size: 0.95rem;">📚 5 sources · methodology + verbatim quotes →</a>
+    </p>
+
+    <div class="downside-grid">
+      <div class="ds-card">
+        <div class="ds-stat">95<span class="ds-unit">%</span></div>
+        <div class="ds-name">DN chưa thấy hiệu quả từ AI</div>
+        <div class="ds-gloss">MIT NANDA p.3: "95% of organizations are getting zero return" từ $30-40 tỷ USD đầu tư enterprise. Chỉ 5% pilot tích hợp tạo giá trị thật ở quy mô lớn.</div>
+        <div class="ds-source">
+          <a href="refs/sources/mit-nanda-genai-divide-2025.pdf" target="_blank" rel="noopener">MIT Project NANDA · <em>The GenAI Divide</em> · 7/2025</a>
+          <span class="method">n=300 initiatives · 52 interviews · 153 surveys</span>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-stat">42<span class="ds-unit">%</span></div>
+        <div class="ds-name">DN huỷ initiative</div>
+        <div class="ds-gloss">Trong 2025 — tăng từ 17% năm 2024. Trung bình 46% PoC bị scrap trước production.</div>
+        <div class="ds-source">
+          <a href="refs/sources/sp-global-vote-ai-2025.md" target="_blank" rel="noopener">S&amp;P Global · <em>Voice of the Enterprise: AI &amp; ML 2025</em></a>
+          <span class="method">n=1,006 IT/business pros · NA + EU</span>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-stat">45<span class="ds-unit">%</span></div>
+        <div class="ds-name">CEO: nhân viên kháng cự</div>
+        <div class="ds-gloss">CEO báo cáo phần lớn nhân viên resistant hoặc openly hostile. 71% nói workforce chưa sẵn sàng dùng AI.</div>
+        <div class="ds-source">
+          <a href="https://www.kyndryl.com/content/dam/kyndrylprogram/doc/en/2025/people-readiness-report.pdf" target="_blank" rel="noopener">Kyndryl · <em>People Readiness Report 2025</em></a>
+          <span class="method">n=1,000+ executives · 25 industries · 8 geo</span>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-stat">45<span class="ds-unit">% / 23%</span></div>
+        <div class="ds-name">VN: nhân tài + hạ tầng</div>
+        <div class="ds-gloss">Cho AI solution providers Việt Nam: thiếu nhân tài chất lượng cao là #1 (45%); hạ tầng dữ liệu &amp; compute là #2 (23%). Bốn rào cản hệ thống: nhân tài · dữ liệu · liên kết research-training-application · pháp lý chưa hoàn thiện.</div>
+        <div class="ds-source">
+          <a href="refs/sources.html#" target="_blank" rel="noopener">VNU Hà Nội · ITI · <em>Vietnam AI Annual Report 2025</em></a>
+          <span class="method">n≈500 enterprises · khảo sát 7/2025 · institutional report</span>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-stat" style="font-size: 1.4rem; line-height: 1.3;">Confidence ↑<br>= Critical thinking ↓</div>
+        <div class="ds-name">Tê liệt phán đoán</div>
+        <div class="ds-gloss">Knowledge workers báo cáo self-reported reductions in cognitive effort khi dùng GenAI. Confidence cao ở AI ↔ critical thinking thấp (inverse). Peer-reviewed CHI '25.</div>
+        <div class="ds-source">
+          <a href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/" target="_blank" rel="noopener">Lee et al. · MS Research + CMU · <em>CHI '25</em></a>
+          <span class="method">n=319 · 936 task examples · DOI 10.1145/3706598.3713778</span>
+        </div>
+      </div>
+      <div class="ds-card" style="background: var(--bg); border-top-color: var(--charcoal); border-style: dashed;">
+        <div class="ds-stat" style="color: var(--charcoal); font-size: 1.4rem; line-height: 1.3;">Tóm tắt</div>
+        <div class="ds-name">"Core barrier is <em>learning</em>, not infra, regulation, or talent."</div>
+        <div class="ds-gloss">MIT NANDA: GenAI systems không retain feedback, không adapt theo context, không cải thiện theo thời gian. Vì vậy trọng tâm không chỉ là tool, mà là organisational learning: tổ chức học từ phản hồi như thế nào.</div>
+        <div class="ds-source">
+          <a href="refs/sources/mit-nanda-genai-divide-2025.pdf" target="_blank" rel="noopener">MIT NANDA · <em>The GenAI Divide</em> · core finding</a>
+          <span class="method">verbatim quote, p.3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 6.5 · MẶT SAU · 2 min · slow down · all sources clickable</span>
+    <em>"Trước khi vào lăng kính 12 năng lực, mình muốn dừng 2 phút ở mặt sau. 14 tình huống vừa rồi là phần mình chọn vì nó có kết quả. Nhưng ngoài kia, mặt sau lớn hơn nhiều: MIT NANDA tháng 7/2025 ghi rằng '95% organizations are getting zero return' từ 30-40 tỷ USD đầu tư enterprise; n=300 initiatives + 52 interviews + 153 surveys. S&amp;P Global VotE: 42% doanh nghiệp huỷ AI initiative trong 2025, gấp 2,5 lần năm trước, n=1006. Kyndryl People Readiness: 45% CEO nói nhân viên resistant hoặc hostile. Ở Việt Nam, báo cáo VNU Hà Nội 12/2025, n≈500: rào cản #1 với AI solution providers là thiếu nhân tài chất lượng cao (45%); hạ tầng dữ liệu là #2 (23%). Và Lee et al. peer-reviewed ở CHI '25: confidence cao với AI thường đi cùng critical thinking thấp hơn. Tóm lại, vấn đề không chỉ là tool. Nó là bài toán học tập, phản hồi và thay đổi tổ chức."</em> · <strong>Third credibility move. All sources linked với primary URL + methodology + n. Page sources.html có cả fact-check log.</strong>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 19 — CÔNG THỨC + 12 NĂNG LỰC (the PRIMARY teaching artifact)
+     The lens. Both halves: 7 việc AI có làm + 5 việc AI không.
+     ========================================================================= -->
+<!-- type: capability-list -->
+<section class="slide gradient" id="slide-19-capabilities" data-title="Công thức + 12 năng lực AI">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">CHO CÂU HỎI <span class="dot">·</span> SCREENSHOT MOMENT #1</div>
+    <h1>"Cái này dùng AI được không? <span class="red-underline">Nên dùng không?</span>"</h1>
+    <p class="lede" style="max-width: 980px; margin-bottom: 28px;">Công thức 4 bước: <strong>Tách việc → Gắn nhãn năng lực → Đóng gói thành skill → Track back.</strong> Bước 2 cần list này — 7 việc AI làm tốt, 5 thứ trông giống nhưng không phải.</p>
+    <div class="capabilities">
+      <div class="cap-col yes">
+        <div class="cap-col-head">
+          <span class="verdict">CÓ ✓</span>
+          <span>7 năng lực AI làm tốt</span>
+          <span class="count">(7)</span>
+        </div>
+        <ul class="cap-list">
+          <li><span class="cap-num">1</span><div class="cap-body"><div class="cap-name">Tổng hợp</div><div class="cap-gloss">N input rời rạc → 1 output mạch lạc.</div></div></li>
+          <li><span class="cap-num">2</span><div class="cap-body"><div class="cap-name">Phân tích &amp; báo cáo</div><div class="cap-gloss">Dữ liệu (gần) cấu trúc → pattern + ranking.</div></div></li>
+          <li><span class="cap-num">3</span><div class="cap-body"><div class="cap-name">Soạn thảo có khuôn</div><div class="cap-gloss">Field đã biết → fill template → người sign-off.</div></div></li>
+          <li><span class="cap-num">4</span><div class="cap-body"><div class="cap-name">Lớp giữa người &amp; phần mềm</div><div class="cap-gloss">Dịch ý định mơ hồ thành hành động chính xác qua tool có sẵn.</div></div></li>
+          <li><span class="cap-num">5</span><div class="cap-body"><div class="cap-name">Phán đoán có ranh giới</div><div class="cap-gloss">Score · flag · suggest — người vẫn quyết.</div></div></li>
+          <li><span class="cap-num">6</span><div class="cap-body"><div class="cap-name">Ra quyết định trong ranh giới</div><div class="cap-gloss">Rules rõ + reversible → AI tự pick.</div></div></li>
+          <li><span class="cap-num">7</span><div class="cap-body"><div class="cap-name">Học từ phản hồi &amp; lặp</div><div class="cap-gloss">Skill biết sai và tự chỉnh — tài sản, không phải one-shot.</div></div></li>
+        </ul>
+      </div>
+      <div class="cap-col no">
+        <div class="cap-col-head">
+          <span class="verdict">KHÔNG ✗</span>
+          <span>5 thứ AI không làm</span>
+          <span class="count">(5)</span>
+        </div>
+        <ul class="cap-list">
+          <li><span class="cap-num">1</span><div class="cap-body"><div class="cap-name">Quyết định thiếu</div><div class="cap-gloss">Chưa ai chốt nên làm gì — không ai có thẩm quyền.</div></div></li>
+          <li><span class="cap-num">2</span><div class="cap-body"><div class="cap-name">Người thiếu</div><div class="cap-gloss">Không ai chịu trách nhiệm — org-design problem.</div></div></li>
+          <li><span class="cap-num">3</span><div class="cap-body"><div class="cap-name">Động lực sai</div><div class="cap-gloss">Quy trình đúng, không ai muốn làm — incentive problem.</div></div></li>
+          <li><span class="cap-num">4</span><div class="cap-body"><div class="cap-name">Dữ liệu chưa có</div><div class="cap-gloss">"Build AI" thực ra = dọn 3 năm hồ sơ trước.</div></div></li>
+          <li><span class="cap-num">5</span><div class="cap-body"><div class="cap-name">Giá / mô hình sai</div><div class="cap-gloss">Lỗ vì pricing, không phải vì làm chậm.</div></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 7 · CÔNG THỨC + LENS · 4 min</span>
+    <em>"Đây là phần mình muốn dùng làm lăng kính chung cho phần còn lại. 14 tình huống vừa rồi — không cần nhớ từng cái. Quan trọng là list này. Bên trái: 7 năng lực AI làm tốt. Bên phải: 5 thứ trông giống việc của AI nhưng thật ra không phải. Bước 2 trong công thức 4 bước — gắn nhãn — chính là dùng list này. Khi nhìn một luồng việc bất kỳ, mình có thể tách ra từng bước nhỏ rồi hỏi: bước này thuộc năng lực nào, và có phần nào bắt buộc con người giữ không? Slide tiếp theo sắp 12 năng lực này theo dạng đầu vào/đầu ra để dễ nhìn hơn."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 15 — META-VIEW 2x2 (practical companion to capability list)
+     ========================================================================= -->
+<!-- type: 2x2-grid -->
+<section class="slide gradient" id="slide-20-meta-view" data-title="META-VIEW 2×2">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="meta-view">
+      <div class="meta-view-head">
+        <div class="kicker">PRACTICAL COMPANION <span class="dot">·</span> SCREENSHOT MOMENT #2</div>
+        <h1>12 năng lực, sắp theo <span class="red-underline">dạng việc</span> + dịch sang DT.</h1>
+        <p class="sub">cùng 12 năng lực ở slide trước · sắp theo dạng đầu vào/đầu ra · map 14 tình huống</p>
+      </div>
+
+      <div class="matrix-wrap">
+        <div class="matrix-output-title">Output shape →</div>
+        <div class="matrix-output-axis">
+          <div class="label">Structured</div>
+          <div class="label">Unstructured</div>
+        </div>
+        <div class="matrix-input-axis">
+          <div class="label-title">↑ Input shape</div>
+          <div class="label">Unstructured</div>
+          <div class="label">Structured</div>
+        </div>
+        <div class="matrix">
+          <!-- Q1 — Unstructured input → Structured output (AI's strongest) -->
+          <div class="quadrant q1">
+            <div class="q-head">
+              <span class="q-code q1">Q1</span>
+              <span class="q-star">★</span>
+            </div>
+            <div class="q-name">Reconcile · Audit · Rank</div>
+            <div class="q-dt">DT: Empathize / Define</div>
+            <ul>
+              <li class="deep">C1 Báo cáo đại lý</li>
+              <li class="deep">H1 Tuyển dụng</li>
+              <li class="namedrop">C5 Audit agency</li>
+              <li class="namedrop">C7 Scorecard</li>
+            </ul>
+          </div>
+          <!-- Q2 — Unstructured input → Unstructured output (synthesis) -->
+          <div class="quadrant q2">
+            <div class="q-head">
+              <span class="q-code">Q2</span>
+            </div>
+            <div class="q-name">Synthesize · Brief · Q&amp;A</div>
+            <div class="q-dt">DT: Define · Ideate · Prototype</div>
+            <ul>
+              <li class="deep">C6 KH brief</li>
+              <li class="deep">C9 Landing page (live)</li>
+              <li class="deep">C10 Image edit-chain</li>
+              <li class="deep">C11 Video reel orchestration</li>
+              <li class="namedrop">C3 KB handbook</li>
+              <li class="namedrop">C8 Internal wiki</li>
+              <li class="namedrop">X2 Account brief</li>
+            </ul>
+          </div>
+          <!-- Q4 — Structured input → Structured output (AI minor) -->
+          <div class="quadrant q4">
+            <div class="q-head">
+              <span class="q-code">Q4</span>
+            </div>
+            <div class="q-name">AI = glue (BI làm phần lớn)</div>
+            <div class="q-dt">DT: triển khai / vận hành (ngoài 5 bước cốt lõi)</div>
+            <div class="empty-note">— Honest moment: AI không phải lúc nào cũng là headliner.</div>
+          </div>
+          <!-- Q3 — Structured input → Unstructured output (draft + sign-off) -->
+          <div class="quadrant q3">
+            <div class="q-head">
+              <span class="q-code">Q3</span>
+            </div>
+            <div class="q-name">Draft + sign-off</div>
+            <div class="q-dt">DT: Prototype + human review</div>
+            <ul>
+              <li class="deep">C2 Hợp đồng</li>
+              <li class="namedrop">C4 CRM emails</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix-legend">
+        <div class="legend-row">
+          <span><span class="dot-deep"></span> demo sâu hôm nay (7)</span>
+          <span><span class="dot-namedrop"></span> nhắc nhanh + hình minh hoạ (6)</span>
+        </div>
+        <div class="offmap">
+          <span class="offmap-symbol">⊘</span> off-map: X1 báo giá sales (= không phải vấn đề AI)
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 8 · PRACTICAL COMPANION · 3 min</span>
+    <em>"Slide trước là list năng lực — còn hơi trừu tượng. Slide này là cách đặt nó lên bản đồ. 12 năng lực được sắp theo dạng đầu vào/đầu ra. Q1 reconcile/audit/rank gần Empathize/Define vì gom tín hiệu rời rạc thành cấu trúc để hiểu vấn đề. Q2 trải từ Define đến Prototype vì cùng là tổng hợp đầu vào rời rạc thành brief, handbook, landing page, ảnh hoặc video. Q3 là Prototype + human review: AI soạn bản nháp có khuôn, người kiểm tra và quyết định. Q4 là phần triển khai/vận hành sau vòng DT cốt lõi — AI chủ yếu là lớp nối giữa các hệ thống. 14 tình huống ban đầu là ví dụ để kiểm tra bản đồ này có đứng được không."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 15 — Bridge to Part B
+     ========================================================================= -->
+<!-- type: bigquote -->
+<section class="slide" id="slide-21-bridge" data-title="Bridge to Part B">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">PART A → PART B</div>
+    <div class="bigquote">
+      OK — đó là 14 tình huống + bản đồ phiên dịch.<br><br>
+      Giờ chuyển sang việc của <span class="red-underline">người làm học thuật</span>: mỗi tuần cũng có 20–30 việc lặp lại.<br><br>
+      Mình demo <strong>3 skill</strong> để biến các việc đó thành một bộ ngữ cảnh AI có thể dùng lại.
+      <span class="attrib">15 phút tiếp · Part B · góc nhìn của người làm học thuật</span>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 8 · BRIDGE · 1 min</span>
+    <em>"OK — đó là 14 tình huống trong doanh nghiệp. Giờ mình chuyển sang nhóm việc của giảng viên và người làm học thuật. Mỗi tuần cũng có 20–30 việc lặp lại: chuẩn bị lớp, chấm, đọc paper, viết review, advising, họp khoa. Mình demo 3 skill (me + jobs-to-tasks + task-extractor) để chạy quy trình 4 bước trên chính nhóm việc đó. Output là một bộ ngữ cảnh có thể đưa vào bất kỳ AI nào để nó hiểu mình là ai và đang làm việc gì. Phần này không phải bắt buộc dùng tool nào — chỉ là một cách đóng gói công việc lặp lại."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE concept-align — Align 3 concepts before Pipeline
+     Context window · Skill · MCP — 3 illus images + 1 metaphor + 1 "vì sao" each
+     ========================================================================= -->
+<!-- type: concept-3up -->
+<section class="slide" id="slide-concept-align" data-title="3 khái niệm · trước khi vô pipeline">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">PART B · NỀN <span class="dot">·</span> 3 KHÁI NIỆM</div>
+    <h1>Trước khi vô 3 skill — <span class="red-underline">3 khái niệm</span> để hiểu mình đang build cái gì.</h1>
+    <p class="lede" style="max-width: 980px; margin-bottom: 24px;">
+      Đây không phải feature của một con AI. Đây là <strong>3 mảnh kiến trúc</strong> — biết được thì AI thành hệ thống, không biết thì AI vẫn chỉ là chatbot.
+    </p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-img">
+          <img src="images/slide-concept-1-context-desk.png" alt="Context window — bàn làm việc đầy giấy, một tờ nổi bật" />
+        </div>
+        <div class="concept-name">Context window</div>
+        <div class="concept-metaphor"><strong>Cái bàn AI đang làm việc.</strong> Bàn có sức chứa — chất nhiều giấy thì cái cũ rớt xuống đất.</div>
+        <div class="concept-why">Vì sao quan trọng: chat dài → AI "quên" → cảm giác "AI không thông minh". Thiệt ra bàn đầy, không phải đầu kém.</div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-img">
+          <img src="images/slide-concept-2-skill-folder.png" alt="Skill — folder SOP, AI mở ra khi cần" />
+        </div>
+        <div class="concept-name">Skill</div>
+        <div class="concept-metaphor"><strong>Folder SOP AI mở ra khi gặp tình huống đúng.</strong> Không phải lệnh — là bộ hướng dẫn AI tự tìm.</div>
+        <div class="concept-why">Vì sao quan trọng: dạy AI một lần, dùng lại 100 lần. Đây là cách biến một prompt hay thành <em>tài sản tái sử dụng</em>.</div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-img">
+          <img src="images/slide-concept-3-mcp-bridge.png" alt="MCP — cây cầu nối AI sang hệ thống bên ngoài" />
+        </div>
+        <div class="concept-name">MCP</div>
+        <div class="concept-metaphor"><strong>Cây cầu AI bước qua hệ thống thật.</strong> Drive, database, Trello — AI đọc/ghi được, không chỉ nói về chúng.</div>
+        <div class="concept-why">Vì sao quan trọng: không có MCP → AI chỉ "tư vấn". Có MCP → AI <em>làm</em> được công việc.</div>
+      </div>
+    </div>
+
+    <p class="lede muted" style="margin-top: 24px; font-size: 1rem;">
+      3 mảnh này có sẵn trong Claude — anh/chị không phải build. Chỉ cần biết để dùng đúng.
+    </p>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 8.5 · CONCEPT ALIGN · 2 min · slow</span>
+    <em>"Trước khi vô 3 skill, mình align nhanh 3 khái niệm. Một — context window. Cái bàn AI đang làm việc. Chat dài thì bàn đầy, AI quên — không phải nó dốt, là bàn hết chỗ. Hai — skill. Folder SOP AI tự mở khi gặp tình huống đúng. Mình dạy một lần, AI dùng lại mãi. Ba — MCP. Cây cầu AI bước qua hệ thống thật của anh/chị. Không có MCP thì AI chỉ tư vấn, có MCP thì AI làm. 3 mảnh này Claude có sẵn — anh/chị chỉ cần biết để xài đúng. OK, giờ vô 3 skill thật."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 17 — B1 KEYSTONE: 3-skill pipeline diagram
+     me → jobs-to-tasks → task-extractor → portable AI context
+     The Track B screenshot moment.
+     ========================================================================= -->
+<!-- type: pipeline-diagram -->
+<section class="slide gradient" id="slide-22-pipeline" data-title="B1 · Pipeline 3 skill">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="kicker">PART B · 3-SKILL PIPELINE <span class="dot">·</span> SCREENSHOT MOMENT #3</div>
+    <h1>Mình build sẵn <span class="red-underline">3 skill</span> để áp 4 bước cho việc của anh/chị.</h1>
+    <p class="lede" style="max-width: 980px; margin-bottom: 8px;">
+      Output: paste vào bất kỳ AI nào (Claude · ChatGPT · Gemini · NotebookLM) → AI biết <strong>anh/chị là ai + làm việc gì</strong> ngay.
+    </p>
+
+    <div class="pipeline-wrap">
+      <img class="pipeline-illus" src="images/pipeline-3-skill-flow.png" alt="3-skill pipeline: /me → /jobs-to-tasks → /task-extractor → portable AI context" />
+      <div class="pipeline-legend">
+        <span><code>/me</code> · <strong>Bạn là ai?</strong> · 15 phút → <code>me.md</code></span>
+        <span><code>/jobs-to-tasks</code> · <strong>Bạn làm gì?</strong> · 2-pass 15 phút → <code>tasks-list.md</code></span>
+        <span><code>/task-extractor</code> · <strong>Đóng gói từng việc</strong> · 5 phút/row → <code>task-N.md</code></span>
+        <span class="legend-end"><strong>= Portable AI context pack</strong> · paste vào Claude · ChatGPT · Gemini · NotebookLM</span>
+      </div>
+
+      <div class="pipeline-end">
+        Cả bộ môn cùng build → <strong>Discord = thư viện skill chung của giáo viên FTU2.</strong>
+      </div>
+    </div>
+
+    <p class="lede muted" style="margin-top: 18px; font-size: 0.95rem;">
+      ↓ 4 bước phía sau là logic; 3 skill phía trên là <strong>cách chạy 4 bước</strong>: <em>liệt kê → sắp thứ tự</em> = jobs-to-tasks · <em>đóng gói</em> = task-extractor · <em>track back</em> = chỉnh skill, không chỉnh tay.
+      &nbsp;·&nbsp; <a href="refs/install-3-skills.html" target="_blank" style="color: var(--red); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;">📖 Install guide →</a>
+    </p>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 9 · KEYSTONE TRACK B · 4 min</span>
+    <em>"Đây là phần thực hành của Track B. Mình build sẵn 3 skill và share trong Discord để anh/chị xem hoặc thử nếu phù hợp. /me phỏng vấn khoảng 15 phút để ra me.md. /jobs-to-tasks phỏng vấn 2 pass để ra tasks-list.md; pass 2 quan trọng vì nó challenge lại danh sách việc, không chỉ ghi lại thói quen. /task-extractor chạy trên từng dòng việc để ra task spec dùng được ở nhiều AI khác nhau. Output cuối là bộ ngữ cảnh: me.md + tasks-list.md + các task files. 2 slide tiếp theo mình show 2 ví dụ — NotebookLM cho một bước nhỏ, và VinUni cho một vòng đầy đủ."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 17 — B2: NotebookLM as the SYNTHESIZE sub-step in research workflow
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-23-notebooklm-synthesize" data-title="B2 · NotebookLM + MCP (research + save token)">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">B2 · Ví dụ 1 · Research base + MCP bridge</span>
+      <span class="kicker" style="margin: 0;">Workflow: viết paper · giảng dạy · advising</span>
+    </div>
+    <h1>NotebookLM gom research, <span class="red-underline">Claude qua MCP hỏi lại</span> — tiết kiệm token.</h1>
+    <p class="pain-line">Chưa tối ưu: nhập 20 PDF vào Claude mỗi turn → context đầy, trả lời chậm, đốt token. Cách tốt hơn: <strong>gom data trong NotebookLM</strong> (giỏi ingest + Q&A có citation, gần free), rồi <strong>kết nối qua MCP</strong> để Claude hỏi notebook khi cần. Claude chỉ cầm prompt + câu hỏi — notebook giữ data. Context window đỡ, token rẻ, citation tự động.</p>
+    <div class="demo-frame">
+      <div class="live-tag">CLIP</div>
+      <div class="demo-meta">~60s · NotebookLM (4 chap giáo trình DT) ← MCP → Claude query có citation</div>
+      <img class="demo-illus" src="images/demo-b2-notebooklm.png" alt="B2 — research base trong NotebookLM, Claude qua MCP hỏi lại" />
+    </div>
+    <div class="delta">
+      <span class="from">20 PDF nhét Claude · context đầy · đốt token mỗi turn</span>
+      <span class="arrow">→</span>
+      <span class="to">NotebookLM giữ data · MCP query · Claude rẻ + nhanh</span>
+    </div>
+    <p class="lede muted" style="margin-top: 16px; font-size: 1.05rem;"><strong>Bài học:</strong> không phải data nào cũng để trong Claude. <em>NotebookLM = thư viện</em> (gom · ingest · Q&A có nguồn); <em>Claude = người đọc</em> (suy luận · viết · phán đoán). MCP là cái thẻ thư viện — Claude chỉ mượn cái cần, không khuân cả kệ.
+      &nbsp;·&nbsp; <a href="refs/install-notebooklm-mcp.html" target="_blank" style="color: var(--red); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;">📖 Install NotebookLM MCP →</a>
+    </p>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 10 · VÍ DỤ 1 · 4 min</span>
+    <em>"Một cái bẫy nhiều người dính — có 20 PDF, nhét hết vô Claude. Context đầy, token đốt mỗi turn, chậm dần. Cách đúng: tách thư viện ra khỏi người đọc. NotebookLM giỏi ingest tài liệu + Q&A có citation, gần như free. Mình gom research trong đó. Sau đó kết nối NotebookLM với Claude qua MCP — MCP là cây cầu (slide 3 khái niệm hồi nãy). Claude chỉ cần biết 'có cuốn sách đó' chứ không phải khuân cuốn sách. Khi cần, Claude hỏi notebook, lấy về 1 câu trả lời có nguồn. Token giảm mạnh — Claude expensive, NotebookLM cheap. Đây cũng là pattern cho mọi vault tài liệu: giáo trình, paper, KH brief, course material. Gom ở đâu rẻ, query từ đâu cần suy luận."</em>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 18 — B3: VinUni — full task → skill loop (the climax)
+     ========================================================================= -->
+<!-- type: demo-frame -->
+<section class="slide demo-slide" id="slide-24-vinuni-full-loop" data-title="B3 · VinUni full loop">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="demo-slide-header">
+      <span class="case-id">B3 · Ví dụ 2 · Pipeline đầy đủ</span>
+      <span class="kicker" style="margin: 0;">Workflow: feedback cho team sinh viên</span>
+    </div>
+    <h1>VinUni: 3 skill <span class="red-underline">áp end-to-end</span> trên 1 việc.</h1>
+    <p class="pain-line">/me → me.md (lecturer mentoring style). /jobs-to-tasks → row "feedback team" qua PASS 2 challenge: lặp 11×/học kỳ, shape ổn định, decompose: yes. /task-extractor → emit /team-feedback skill. Output: 1 prompt → 11 feedback documents khác nhau. Học kỳ sau, sửa skill chứ không sửa tay.</p>
+    <div class="demo-frame">
+      <div class="live-tag">CLIP</div>
+      <div class="demo-meta">~3 phút · cả 4 bước quy trình applied end-to-end</div>
+      <img class="demo-illus" src="images/demo-b3-vinuni-loop.png" alt="B3 — 3 skill end-to-end → 11 feedback documents" />
+    </div>
+    <div class="delta">
+      <span class="from">11 lần soạn feedback tay mỗi học kỳ</span>
+      <span class="arrow">→</span>
+      <span class="to">1 skill, gõ một dòng, chạy mãi</span>
+    </div>
+    <p class="lede muted" style="margin-top: 16px; font-size: 1.05rem;"><strong>Bài học:</strong> AI không thay phần phán đoán của giảng viên; nó giảm phần lặp lại trong việc đọc, gom ý và soạn phản hồi ban đầu. Discord chỉ là nơi để ai muốn thử có thể chia sẻ lại cách làm.</p>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 11 · VÍ DỤ 2 · 5 min</span>
+    <em>"Ví dụ thứ hai là vòng đầy đủ. Bắt đầu từ /me — phong cách mentoring của mình. Chạy /jobs-to-tasks, dòng 'feedback team' đi qua PASS 2 challenge: việc này lặp 11 lần mỗi học kỳ, dạng việc ổn định, có thể tách được. Chạy /task-extractor → ra /team-feedback. Một lệnh tạo 11 bản phản hồi khác nhau, nhưng phán đoán cuối vẫn là của giảng viên. AI chỉ giảm phần lặp lại trước khi mình review."</em> · <strong>The silent answer to rating-pressure anxiety. Don't say it aloud — let the pipeline speak.</strong>
+  </div>
+</section>
+
+
+<!-- =========================================================================
+     SLIDE 19 — Close + Discord QR
+     ========================================================================= -->
+<!-- type: setup -->
+<section class="slide gradient" id="slide-25-close" data-title="Close + Discord">
+  <span class="slide-num"></span>
+  <div class="wrap">
+    <div class="close-grid">
+      <div>
+        <div class="kicker">5 ĐIỂM CHỐT</div>
+        <h1>Xin <span class="red-underline">cảm ơn!</span></h1>
+        <div class="takeaways">
+          <div class="takeaway">
+            <span class="num">1</span>
+            <span class="text"><strong>14 tình huống theo mảng</strong> = dữ liệu thực tế để đối chiếu với khung DT.</span>
+          </div>
+          <div class="takeaway">
+            <span class="num">2</span>
+            <span class="text"><strong>12 năng lực AI (7 có + 5 không)</strong> = lăng kính để đọc một luồng việc.</span>
+          </div>
+          <div class="takeaway">
+            <span class="num">3</span>
+            <span class="text"><strong>Bản đồ dạng việc + DT</strong> = nối input/output với các bước Design Thinking.</span>
+          </div>
+          <div class="takeaway">
+            <span class="num">4</span>
+            <span class="text"><strong>Pipeline 3 skill</strong> (/me · /jobs-to-tasks · /task-extractor) = đóng gói việc lặp lại thành ngữ cảnh AI dùng lại được.</span>
+          </div>
+          <div class="takeaway">
+            <span class="num">5</span>
+            <span class="text"><strong>Mặt sau · 95% DN chưa thấy hiệu quả, 45% kháng cự</strong> — AI là bài toán <em>change management</em> hơn là bài toán tool.</span>
+          </div>
+        </div>
+        <p class="lede muted" style="margin-top: 32px; font-size: 1.05rem;">
+          Tài liệu + recording · 24h sau buổi này. Discord là chỗ tiếp tục trao đổi nếu anh/chị muốn đi sâu hơn.
+        </p>
+      </div>
+      <div class="qr-card">
+        <div class="qr-label">Discord bộ môn</div>
+        <p class="qr-sub" style="margin-bottom: 24px;">Buổi này không kết thúc ở đây.</p>
+        <div class="qr-placeholder">QR<br>placeholder</div>
+        <p class="qr-sub" style="margin-top: 18px;"><code>discord.gg/[link]</code></p>
+      </div>
+    </div>
+  </div>
+  <div class="stage-strip">
+    <span class="beat">▸ Beat 13 · CLOSE · 2 min</span>
+    <em>"Mình chốt lại 5 điểm: 14 tình huống để đối chiếu với thực tế doanh nghiệp; 12 năng lực AI như một lăng kính chính; bản đồ dạng việc + DT để nối input/output với các bước Design Thinking; pipeline 3 skill để đóng gói việc lặp lại của chính mình; và mặt sau — nhiều tổ chức chưa thấy hiệu quả vì đây là bài toán học tập và thay đổi tổ chức, không chỉ là tool. Nếu anh/chị muốn trao đổi tiếp, mình để QR Discord ở đây. Tài liệu và recording mình up trong 24h."</em>
+  </div>
+</section>
+
+</div><!-- /.deck -->
+
+
+<!-- =========================================================================
+     Presenter chrome bar (bottom-right floating)
+     ========================================================================= -->
+<div class="presenter-bar">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <button id="next" aria-label="Next slide">→</button>
+  <span id="pg">01 / 18</span>
+  <button id="toggleStage" aria-label="Toggle speaker notes">notes</button>
+  <button id="fs" aria-label="Toggle fullscreen">fs</button>
+  <span id="modeBadge">stage on</span>
+</div>
+
+
+<!-- =========================================================================
+     Grid overlay (Esc / G to toggle)
+     ========================================================================= -->
+<div id="gridOverlay" class="grid-overlay" role="dialog" aria-label="Slide overview" aria-hidden="true">
+  <div class="grid-inner"></div>
+</div>
+
+
+<script>
+  /* =========================================================================
+     Presenter chrome — adapted for SEMANTIC slide ids
+     (slide-1-cover, slide-19-meta-view, etc — NOT numeric "slide-N")
+     Hash sync uses exact-id match: slides.findIndex(s => s.id === hashId)
+     Presenter total uses live count: document.querySelectorAll(".slide").length
+     ========================================================================= */
+
+  // Auto-number slides via the .slide-num spans (NN/total)
+  function numberSlides() {
+    const all = document.querySelectorAll(".slide");
+    const total = all.length;
+    const pad = (n) => String(n).padStart(2, "0");
+    document.documentElement.style.setProperty("--total-slides", total);
+    all.forEach((slide, i) => {
+      const num = slide.querySelector(".slide-num");
+      if (!num) return;
+      num.textContent = pad(i + 1) + " / " + pad(total);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", numberSlides);
+
+  const deck = document.getElementById("deck");
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const pg = document.getElementById("pg");
+  const modeBadge = document.getElementById("modeBadge");
+  let current = 0;
+
+  // Hash sync: EXACT id match (semantic ids like slide-1-cover, slide-19-meta-view)
+  function hashIndex() {
+    const hash = location.hash.slice(1);  // strip leading "#"
+    if (!hash) return -1;
+    return slides.findIndex(s => s.id === hash);
+  }
+
+  let initialIdx = hashIndex();
+  let hashWritesEnabled = (initialIdx === -1);
+
+  if (initialIdx >= 0) {
+    requestAnimationFrame(() => {
+      slides[initialIdx].scrollIntoView({ behavior: "auto" });
+      current = initialIdx;
+      setTimeout(() => { hashWritesEnabled = true; }, 400);
+    });
+  }
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const idx = slides.indexOf(e.target);
+        if (idx >= 0) {
+          current = idx;
+          pg.textContent = String(idx + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+          if (hashWritesEnabled) {
+            const newHash = "#" + e.target.id;
+            if (location.hash !== newHash) history.replaceState(null, "", newHash);
+          }
+        }
+      }
+    });
+  }, { threshold: 0.4 });
+  slides.forEach(s => obs.observe(s));
+
+  window.addEventListener("hashchange", () => {
+    const idx = hashIndex();
+    if (idx >= 0 && idx !== current) goto(idx);
+  });
+
+  function goto(idx) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx));
+    slides[idx].scrollIntoView({ behavior: "smooth" });
+  }
+
+  function toggleStage() {
+    document.body.classList.toggle("hide-stage");
+    modeBadge.textContent = document.body.classList.contains("hide-stage") ? "stage off" : "stage on";
+  }
+
+  function toggleFs() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  document.getElementById("prev").addEventListener("click", () => goto(current - 1));
+  document.getElementById("next").addEventListener("click", () => goto(current + 1));
+  document.getElementById("toggleStage").addEventListener("click", toggleStage);
+  document.getElementById("fs").addEventListener("click", toggleFs);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": case " ":
+        e.preventDefault(); goto(current + 1); break;
+      case "ArrowLeft": case "PageUp":
+        e.preventDefault(); goto(current - 1); break;
+      case "Home": e.preventDefault(); goto(0); break;
+      case "End": e.preventDefault(); goto(slides.length - 1); break;
+      case "s": case "S":
+        e.preventDefault(); toggleStage(); break;
+      case "f": case "F":
+        e.preventDefault(); toggleFs(); break;
+      case "Escape":
+        e.preventDefault(); toggleGrid(); break;
+      case "g": case "G":
+        e.preventDefault(); toggleGrid(); break;
+    }
+  });
+
+  // ===== Grid view (Esc / G) =====
+  function buildGrid() {
+    const wrap = document.getElementById("gridOverlay");
+    if (wrap.dataset.built === "1") return;
+    const inner = wrap.querySelector(".grid-inner");
+    slides.forEach((s, i) => {
+      const thumb = document.createElement("button");
+      thumb.className = "thumb";
+      thumb.setAttribute("data-idx", i);
+      const title = s.getAttribute("data-title") || "";
+      thumb.innerHTML =
+        '<div class="thumb-num">' + String(i + 1).padStart(2, "0") + "</div>" +
+        '<div class="thumb-title">' + title + "</div>";
+      thumb.addEventListener("click", () => {
+        toggleGrid(false);
+        goto(i);
+      });
+      inner.appendChild(thumb);
+    });
+    wrap.dataset.built = "1";
+  }
+
+  function toggleGrid(force) {
+    const wrap = document.getElementById("gridOverlay");
+    const open = (force === undefined) ? !wrap.classList.contains("open") : !!force;
+    if (open) {
+      buildGrid();
+      wrap.classList.add("open");
+      wrap.querySelectorAll(".thumb").forEach((t, i) => {
+        t.classList.toggle("active", i === current);
+      });
+      const active = wrap.querySelector(".thumb.active");
+      if (active) active.scrollIntoView({ block: "nearest" });
+    } else {
+      wrap.classList.remove("open");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("gridOverlay");
+    if (wrap.classList.contains("open") && e.target === wrap) {
+      toggleGrid(false);
+    }
+  });
+</script>
+
+</body>
+</html>

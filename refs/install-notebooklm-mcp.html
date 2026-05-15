@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cài NotebookLM MCP cho Claude Desktop</title>
+<meta name="description" content="Hướng dẫn cài notebooklm-mcp để Claude Desktop truy vấn NotebookLM qua MCP, tiết kiệm token và giữ trích dẫn nguồn. Tài liệu phụ cho workshop FTU2." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --red: #cc0000;
+    --red-soft: #fff5f5;
+    --charcoal: #1a1a1a;
+    --gray-mid: #666666;
+    --gray-soft: #e5e5e5;
+    --gray-line: #d8d6d0;
+    --bg: #fafaf7;
+    --font-head: "Be Vietnam Pro", Arial, sans-serif;
+    --font-body: "Be Vietnam Pro", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", Menlo, monospace;
+    --max-width: 760px;
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--charcoal);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    font-size: 17px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #fff5f5 0%, #fafaf7 60%);
+    padding: 80px 6vw 60px;
+    border-bottom: 1px solid var(--gray-soft);
+  }
+  .hero-inner { max-width: var(--max-width); margin: 0 auto; }
+  .hero .breadcrumb {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.12em; color: var(--gray-mid); text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero .breadcrumb a { color: var(--red); text-decoration: none; }
+  .hero .breadcrumb a:hover { text-decoration: underline; }
+  .hero h1 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(2rem, 4.6vw, 3rem);
+    letter-spacing: -0.025em; line-height: 1.1;
+    margin: 0 0 18px;
+  }
+  .hero h1 .red {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+  }
+  .hero .lede {
+    font-size: 1.15rem; color: var(--gray-mid);
+    max-width: 620px; margin: 0;
+    line-height: 1.55;
+  }
+
+  main { max-width: var(--max-width); margin: 0 auto; padding: 56px 6vw 80px; }
+  section.chapter { margin-bottom: 56px; }
+  .chapter-num {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 11px; letter-spacing: 0.18em;
+    color: var(--red); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.6rem; letter-spacing: -0.01em;
+    margin: 0 0 18px;
+    line-height: 1.25;
+  }
+  h3 {
+    font-family: var(--font-head); font-weight: 600;
+    font-size: 1.15rem;
+    margin: 28px 0 8px;
+    line-height: 1.3;
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: var(--font-mono); font-size: 0.92em;
+    background: #f1efea; padding: 1px 6px; border-radius: 3px;
+  }
+  pre {
+    background: #1a1a1a; color: #f4f1ea;
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.55;
+    margin: 14px 0 22px;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  pre .dim { color: #7a7368; }
+  pre .red { color: #ff6b6b; }
+  pre .green { color: #8ec07c; }
+
+  .warning, .note, .honest {
+    border-left: 3px solid var(--red);
+    background: var(--red-soft);
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.95rem;
+  }
+  .note { border-color: var(--gray-mid); background: #f4f1ea; }
+  .honest { border-color: #b89000; background: #fff8e1; }
+  .warning strong, .note strong, .honest strong {
+    display: block; margin-bottom: 4px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--charcoal);
+  }
+
+  .step-list {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+    margin: 22px 0;
+  }
+  .step-list > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 24px;
+    min-height: 32px;
+  }
+  .step-list > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: -2px;
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-weight: 700;
+    color: var(--red); font-size: 0.95rem;
+  }
+  .step-list > li strong {
+    display: block;
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin: 14px 0 22px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-soft);
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gray-mid); font-weight: 600;
+    border-bottom: 1.5px solid var(--charcoal);
+  }
+  td code { font-size: 0.82em; }
+
+  .tool-table td:first-child {
+    font-family: var(--font-mono); font-weight: 600;
+    color: var(--red); white-space: nowrap;
+  }
+
+  footer {
+    border-top: 1px solid var(--gray-soft);
+    margin-top: 60px;
+    padding-top: 24px;
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--gray-mid); letter-spacing: 0.04em;
+  }
+  footer a { color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="breadcrumb">
+      <a href="../slides.html">← Bộ slide</a> &nbsp;·&nbsp; Tài liệu phụ · NotebookLM MCP
+    </div>
+    <h1>Cài <span class="red">NotebookLM MCP</span> cho Claude Desktop.</h1>
+    <p class="lede">
+      Kết nối Claude Desktop với NotebookLM qua MCP: NotebookLM giữ tài liệu gốc, Claude chỉ lấy câu trả lời cần dùng, kèm trích dẫn nguồn. <strong>Cài khoảng 10 phút, đăng nhập Google một lần.</strong>
+    </p>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============================================================
+       Chapter 0 — Honesty box first
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 0 · Đọc trước</div>
+    <h2>Đây không phải API chính chủ.</h2>
+
+    <div class="honest">
+      <strong>Nói rõ trước</strong>
+      Google <strong>chưa</strong> mở API chính thức cho NotebookLM. <code>notebooklm-mcp</code> (PleasePrompto, 2.4k sao trên GitHub) là MCP server do cộng đồng phát triển: nó điều khiển một phiên Chrome đã đăng nhập Google, rồi biến phiên đó thành công cụ để Claude gọi. Hiện tại dùng được, nhưng nếu Google đổi giao diện NotebookLM, MCP có thể hỏng tạm thời. Khi đó cần chờ người duy trì cập nhật, hoặc chuyển sang một bản fork khác. Đây là rủi ro bình thường của một công cụ chưa có API chính thức.
+    </div>
+
+    <p><strong>Khi nào nên cài:</strong></p>
+    <ul>
+      <li>Anh/chị đã có nhiều notebook trong NotebookLM: giáo trình, paper, brief khách hàng, tài liệu môn học.</li>
+      <li>Muốn Claude truy vấn nhiều PDF mà <strong>không phải</strong> đưa toàn bộ tài liệu vào ngữ cảnh của Claude.</li>
+      <li>Chấp nhận phương án dự phòng: nếu MCP tạm hỏng, mở NotebookLM trong trình duyệt cạnh Claude và chuyển câu trả lời/trích dẫn thủ công.</li>
+    </ul>
+
+    <p><strong>Khi nào KHÔNG cần:</strong></p>
+    <ul>
+      <li>Chỉ thỉnh thoảng hỏi 1-2 PDF → đưa trực tiếp vào Claude là đủ.</li>
+      <li>Không có máy Mac/Linux cài Chrome. Windows vẫn có thể làm được, nhưng workshop này không hướng dẫn phần đó.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       Chapter 1 — Prereqs
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 1 · Chuẩn bị</div>
+    <h2>Cần chuẩn bị 3 thứ.</h2>
+
+    <ol>
+      <li><strong>Claude Desktop</strong> đã cài và đăng nhập được — <code>claude.ai/download</code>.</li>
+      <li><strong>Node.js ≥ 18</strong> — kiểm tra bằng <code>node --version</code>. Nếu chưa có, cài qua <code>nvm</code> hoặc tải từ <code>nodejs.org</code>.</li>
+      <li><strong>Google Chrome</strong> bản ổn định — dùng Chrome, không dùng Chromium hay Edge cho bước này.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Tại sao Chrome</strong>
+      <code>notebooklm-mcp</code> dùng Patchright (một fork của Playwright) để điều khiển Chrome thật trên máy. Vì vậy nó cần Chrome đã được cài sẵn, không dùng bản Chromium tải tạm.
+    </div>
+
+    <p>Kiểm tra nhanh các điều kiện trên:</p>
+<pre><code><span class="dim"># Terminal</span>
+node --version          <span class="dim"># cần ≥ 18</span>
+ls "/Applications/Google Chrome.app" &amp;&amp; echo "Chrome OK"</code></pre>
+  </section>
+
+  <!-- ============================================================
+       Chapter 2 — Install
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 2 · Cài đặt</div>
+    <h2>Cài trong 3 bước.</h2>
+
+    <ol class="step-list">
+      <li>
+        <strong>Mở file cấu hình của Claude Desktop</strong>
+        <p>Đường dẫn trên Mac: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></p>
+        <p>Nếu file chưa tồn tại, tạo file mới với nội dung <code>{ "mcpServers": {} }</code>.</p>
+<pre><code><span class="dim"># Terminal — mở file cấu hình trực tiếp</span>
+open -a "TextEdit" ~/Library/Application\ Support/Claude/claude_desktop_config.json</code></pre>
+      </li>
+
+      <li>
+        <strong>Thêm cấu hình <code>notebooklm</code></strong>
+        <p>Thêm khối sau vào <code>mcpServers</code>. Nếu trước đó đã có MCP server khác, nhớ thêm <strong>dấu phẩy</strong> giữa các cấu hình:</p>
+<pre><code>{
+  "mcpServers": {
+    <span class="dim">// … cấu hình khác …</span>
+    <span class="red">"notebooklm"</span>: {
+      "command": "/bin/bash",
+      "args": [
+        "-c",
+        "export PATH=<span class="green">/path/to/node/bin</span>:$PATH &amp;&amp; npx -y notebooklm-mcp@latest"
+      ]
+    }
+  }
+}</code></pre>
+        <p>Thay <code>/path/to/node/bin</code> bằng đường dẫn thật trên máy. Chạy <code>which node</code>, rồi bỏ phần <code>/node</code> ở cuối. Ví dụ: nếu kết quả là <code>/Users/yourname/.nvm/versions/node/v20.20.0/bin/node</code>, phần cần điền là <code>/Users/yourname/.nvm/versions/node/v20.20.0/bin</code>.</p>
+        <div class="note">
+          <strong>Tại sao cần /bin/bash + PATH</strong>
+          Claude Desktop thường khởi chạy MCP với PATH tối giản, nên có thể không thấy Node cài qua <code>nvm</code>. Dùng <code>/bin/bash -c</code> và khai báo PATH rõ ràng giúp <code>npx</code> tìm đúng Node.
+        </div>
+      </li>
+
+      <li>
+        <strong>Khởi động lại Claude Desktop</strong>
+        <p>Thoát hẳn Claude Desktop bằng Cmd+Q, rồi mở lại. Vào Settings → MCP servers; nếu cấu hình đúng, <code>notebooklm</code> sẽ xuất hiện cùng danh sách công cụ.</p>
+        <p>Nếu không thấy, xem <a href="#troubleshoot">Phần 5 · Xử lý lỗi</a>.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============================================================
+       Chapter 3 — First-time auth
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 3 · Đăng nhập Google</div>
+    <h2>Đăng nhập Google một lần để lưu phiên làm việc.</h2>
+
+    <p>Trong Claude Desktop, mở chat mới và gõ:</p>
+
+<pre><code>Use notebooklm setup_auth to log me into Google.</code></pre>
+
+    <p>Claude sẽ gọi <code>setup_auth</code> và mở một cửa sổ Chrome thật. Trong cửa sổ đó:</p>
+
+    <ol>
+      <li>Đăng nhập tài khoản Google có quyền truy cập notebook cần dùng.</li>
+      <li>Sau khi đăng nhập xong, mở <code>notebooklm.google.com</code> trong cùng cửa sổ để chắc chắn phiên NotebookLM đã được ghi nhận.</li>
+      <li>Đóng cửa sổ Chrome. <strong>Không cần</strong> thao tác thêm trong Claude; cookie đã được lưu vào profile riêng của MCP.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Cookies lưu ở đâu</strong>
+      <code>~/Library/Application Support/notebooklm-mcp/chrome_profile/</code> — đây là profile Chrome riêng cho MCP, không ảnh hưởng đến Chrome chính của anh/chị.
+    </div>
+
+    <p>Kiểm tra trạng thái đăng nhập:</p>
+<pre><code>Use notebooklm get_health to check auth state.</code></pre>
+
+    <p>Kết quả nên có <code>auth: ok</code> hoặc trạng thái tương đương. Nếu vẫn báo lỗi đăng nhập, chạy lại <code>setup_auth</code>.</p>
+  </section>
+
+  <!-- ============================================================
+       Chapter 4 — Smoke test
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 4 · Kiểm tra nhanh</div>
+    <h2>Thêm một notebook và hỏi thử một câu.</h2>
+
+    <h3>Bước 1 · Lấy URL notebook</h3>
+    <p>Mở NotebookLM trong trình duyệt, vào notebook cần dùng, rồi sao chép URL trên thanh địa chỉ. URL thường có dạng:</p>
+<pre><code>https://notebooklm.google.com/notebook/<span class="green">abc123-xxxx-yyyy</span></code></pre>
+
+    <h3>Bước 2 · Thêm notebook vào danh sách trên máy</h3>
+    <p>Trong Claude Desktop:</p>
+<pre><code>Use notebooklm add_notebook with:
+  url = "https://notebooklm.google.com/notebook/abc123-xxxx-yyyy"
+  name = "Giáo trình DT Ch.4"
+  description = "Công cụ và framework cho Empathize → Define"</code></pre>
+
+    <h3>Bước 3 · Hỏi thử một câu</h3>
+<pre><code>Use notebooklm ask_question on notebook "Giáo trình DT Ch.4":
+  question = "Q–F–N chain khác empathy map ở chỗ nào? Trả lời ngắn, kèm trích dẫn."
+  source_format = "footnotes"</code></pre>
+
+    <p>Kết quả có dạng:</p>
+<pre><code>Q–F–N chain là một <span class="dim">chuỗi suy luận 3 bước (Quote → Feeling → Need)
+mà nhà nghiên cứu rút ra từ một đoạn phỏng vấn cụ thể [1]. Trong
+khi đó empathy map là một canvas tổng hợp 6 ô (See / Hear / Think
+&amp; Feel / Say / Do / Pains / Gains) [2]…
+
+[1] Chương 4 · Q–F–N chains · trang 12
+[2] Chương 4 · Empathy Map Canvas · trang 8</span></code></pre>
+
+    <p>Nếu trích dẫn trỏ đúng nguồn và đúng trang, MCP đã kết nối được với NotebookLM.</p>
+
+    <div class="note">
+      <strong>3 kiểu trích dẫn</strong>
+      <code>footnotes</code> (số [1] [2] cuối câu) · <code>inline</code> (nguồn nằm trong ngoặc ngay trong câu) · <code>json</code> (dễ dùng tiếp trong quy trình khác).
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Chapter 5 — Troubleshoot
+       ============================================================ -->
+  <section class="chapter" id="troubleshoot">
+    <div class="chapter-num">Phần 5 · Xử lý lỗi</div>
+    <h2>3 lỗi thường gặp.</h2>
+
+    <h3>Lỗi 1 · Claude Desktop không hiện MCP</h3>
+    <ul>
+      <li>Kiểm tra cú pháp JSON: dán nội dung file vào <code>jsonlint.com</code>. Lỗi hay gặp nhất là thiếu dấu phẩy.</li>
+      <li>Kiểm tra PATH: chạy thử trong Terminal — <code>/bin/bash -c "export PATH=/your/path:$PATH &amp;&amp; which npx"</code>. Nếu có đường dẫn trả về là ổn; nếu trống thì PATH chưa đúng.</li>
+      <li>Thoát hẳn Claude Desktop bằng Cmd+Q rồi mở lại.</li>
+    </ul>
+
+    <h3>Lỗi 2 · setup_auth mở Chrome nhưng đăng nhập xong vẫn báo "no auth"</h3>
+    <ul>
+      <li>Trong cửa sổ Chrome đó, mở thêm tab <code>notebooklm.google.com</code> để NotebookLM ghi nhận phiên đăng nhập.</li>
+      <li>Đảm bảo tài khoản Google đó đã từng mở NotebookLM và chấp nhận điều khoản sử dụng.</li>
+      <li>Nếu vẫn lỗi, gọi <code>re_auth</code> để xoá trạng thái đăng nhập cũ và làm lại.</li>
+    </ul>
+
+    <h3>Lỗi 3 · ask_question trả về "notebook not found"</h3>
+    <ul>
+      <li>Liệt kê lại notebook: <code>Use notebooklm list_notebooks</code> — kiểm tra notebook đã được thêm vào danh sách chưa.</li>
+      <li>Nếu notebook ID đúng nhưng vẫn lỗi, tài khoản Google đang đăng nhập có thể không có quyền xem notebook đó. Kiểm tra lại tài khoản đã dùng trong <code>setup_auth</code>.</li>
+    </ul>
+
+    <h3>Khi mọi cách đều lỗi · phương án dự phòng</h3>
+    <p>Mở NotebookLM trong trình duyệt cạnh Claude Desktop. Hỏi trực tiếp trong NotebookLM, rồi đưa câu trả lời và trích dẫn sang Claude. Quy trình tư duy không đổi; chỉ khác là bước gọi MCP được làm thủ công.</p>
+  </section>
+
+  <!-- ============================================================
+       Chapter 6 — Tool reference
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 6 · Danh sách công cụ</div>
+    <h2>9 công cụ hay dùng.</h2>
+
+    <table class="tool-table">
+      <thead>
+        <tr><th>Công cụ</th><th>Mục đích</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>setup_auth</td><td>Đăng nhập Google lần đầu</td></tr>
+        <tr><td>re_auth</td><td>Xoá phiên đăng nhập cũ và đăng nhập lại, thường dùng khi đổi tài khoản</td></tr>
+        <tr><td>get_health</td><td>Kiểm tra trạng thái đăng nhập và phiên làm việc</td></tr>
+        <tr><td>add_notebook</td><td>Thêm URL notebook vào danh sách trên máy</td></tr>
+        <tr><td>list_notebooks</td><td>Liệt kê các notebook đã thêm</td></tr>
+        <tr><td>select_notebook</td><td>Chọn notebook mặc định cho phiên làm việc</td></tr>
+        <tr><td>ask_question</td><td><strong>Công cụ dùng nhiều nhất</strong> — hỏi đáp có trích dẫn nguồn</td></tr>
+        <tr><td>add_source</td><td>Thêm PDF / URL / text vào notebook đã có</td></tr>
+        <tr><td>cleanup_data</td><td>Reset trạng thái MCP, có tuỳ chọn giữ lại danh sách notebook</td></tr>
+      </tbody>
+    </table>
+
+    <p>Danh sách đầy đủ và định dạng tham số của từng công cụ nằm ở <a href="https://github.com/PleasePrompto/notebooklm-mcp/blob/main/docs/tools.md" target="_blank" rel="noopener">docs/tools.md</a> trong kho mã.</p>
+  </section>
+
+  <!-- ============================================================
+       Chapter 7 — When this breaks
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Phần 7 · Khi nào công cụ có thể hỏng</div>
+    <h2>3 dấu hiệu cần kiểm tra.</h2>
+
+    <div class="honest">
+      <strong>Vỡ là điều bình thường — không phải tận thế</strong>
+      MCP cộng đồng có thể hỏng khi Google đổi giao diện hoặc DOM của NotebookLM. Người duy trì thường cập nhật trong 1-3 ngày; có thể kiểm tra commit gần nhất trên GitHub. Trong lúc chờ, dùng phương án thủ công ở Phần 5.
+    </div>
+
+    <ul>
+      <li><strong><code>ask_question</code> trả về "selector not found"</strong> → cấu trúc trang NotebookLM có thể đã đổi. Kiểm tra GitHub Issues của <code>PleasePrompto/notebooklm-mcp</code>; có thể đã có bản vá.</li>
+      <li><strong>Đăng nhập xong nhưng công cụ nào cũng báo "session expired"</strong> → phiên đăng nhập có thể đã hết hạn hoặc cookie không còn hợp lệ. Chạy <code>re_auth</code>.</li>
+      <li><strong>Truy vấn chậm dần (&gt;30 giây/câu)</strong> → có thể NotebookLM đang giới hạn tốc độ. Đợi vài phút rồi thử lại; nếu vẫn chậm, chuyển sang chế độ mở trình duyệt thật để dễ quan sát lỗi.</li>
+    </ul>
+
+    <p>Khi cần, cập nhật MCP về bản mới nhất:</p>
+<pre><code><span class="dim"># Chạy một lần — npx sẽ tự lấy bản mới khi dùng @latest</span>
+<span class="dim"># Hoặc xoá cache npx nếu muốn tải lại hoàn toàn:</span>
+rm -rf ~/.npm/_npx
+<span class="dim"># Khởi động lại Claude Desktop — lần mở tiếp theo sẽ lấy bản mới</span></code></pre>
+  </section>
+
+  <footer>
+    <p>
+      <strong>Nguồn:</strong> <a href="https://github.com/PleasePrompto/notebooklm-mcp" target="_blank" rel="noopener">PleasePrompto/notebooklm-mcp</a> v2.0.0 · 2.4k sao GitHub · điều khiển trình duyệt tự động · MIT.
+    </p>
+    <p>
+      <a href="../slides.html">← Quay lại slides</a> &nbsp;·&nbsp;
+      <a href="install-3-skills.html">Cài 3 skills →</a>
+    </p>
+  </footer>
+
+</main>
+
+</body>
+</html>

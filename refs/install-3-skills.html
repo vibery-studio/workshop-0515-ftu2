@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Install · 3-skill pipeline · /me + /jobs-to-tasks + /task-extractor</title>
+<meta name="description" content="Cài đặt 3 skill (me, jobs-to-tasks, task-extractor) trên Claude Code, claude.ai web, hay ChatGPT. Companion ref cho FTU2 workshop." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --red: #cc0000;
+    --red-soft: #fff5f5;
+    --charcoal: #1a1a1a;
+    --gray-mid: #666666;
+    --gray-soft: #e5e5e5;
+    --gray-line: #d8d6d0;
+    --bg: #fafaf7;
+    --font-head: "Be Vietnam Pro", Arial, sans-serif;
+    --font-body: "Be Vietnam Pro", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", Menlo, monospace;
+    --max-width: 760px;
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--charcoal);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    font-size: 17px;
+  }
+
+  /* ----- Hero ----- */
+  .hero {
+    background: linear-gradient(135deg, #fff5f5 0%, #fafaf7 60%);
+    padding: 80px 6vw 60px;
+    border-bottom: 1px solid var(--gray-soft);
+  }
+  .hero-inner { max-width: var(--max-width); margin: 0 auto; }
+  .hero .breadcrumb {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.12em; color: var(--gray-mid); text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero .breadcrumb a { color: var(--red); text-decoration: none; }
+  .hero .breadcrumb a:hover { text-decoration: underline; }
+  .hero h1 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(2rem, 4.6vw, 3rem);
+    letter-spacing: -0.025em; line-height: 1.1;
+    margin: 0 0 18px;
+  }
+  .hero h1 .red {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 8px;
+  }
+  .hero .lede {
+    font-size: 1.15rem; color: var(--gray-mid);
+    max-width: 620px; margin: 0;
+    line-height: 1.55;
+  }
+
+  /* ----- Sections / chapters ----- */
+  main { max-width: var(--max-width); margin: 0 auto; padding: 56px 6vw 80px; }
+  section.chapter {
+    margin-bottom: 56px;
+  }
+  .chapter-num {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 11px; letter-spacing: 0.18em;
+    color: var(--red); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .chapter h2 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+    letter-spacing: -0.015em; line-height: 1.25;
+    margin: 0 0 18px;
+  }
+  .chapter p { margin: 0 0 14px; }
+  .chapter p strong { font-weight: 600; }
+
+  /* ----- Code blocks ----- */
+  pre {
+    background: var(--charcoal);
+    color: #fafaf7;
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 14px 0 18px;
+  }
+  pre .red { color: #ff8a8a; }
+  pre .dim { color: #999; }
+  code {
+    font-family: var(--font-mono); font-size: 0.9em;
+    background: var(--red-soft);
+    color: var(--red);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  /* ----- Path tabs (3 install paths) ----- */
+  .paths {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 32px;
+    border-bottom: 1.5px solid var(--charcoal);
+  }
+  .paths .path-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1.5px;
+    padding: 14px 18px 12px;
+    cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--gray-mid);
+    transition: all 0.15s ease;
+  }
+  .paths .path-tab:hover { color: var(--charcoal); }
+  .paths .path-tab.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+  .path-pane { display: none; }
+  .path-pane.active { display: block; }
+
+  /* ----- Verdict cards (good/bad fits per path) ----- */
+  .fit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 18px 0 24px;
+  }
+  @media (max-width: 600px) { .fit { grid-template-columns: 1fr; } }
+  .fit-card {
+    border: 1px solid var(--gray-line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: #fff;
+  }
+  .fit-card .fit-label {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .fit-card.good { border-left: 3px solid var(--red); }
+  .fit-card.good .fit-label { color: var(--red); }
+  .fit-card.bad { border-left: 3px solid var(--gray-mid); opacity: 0.85; }
+  .fit-card.bad .fit-label { color: var(--gray-mid); }
+  .fit-card p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--charcoal); }
+
+  /* ----- Punch (the verdict / the rule) ----- */
+  .punch {
+    background: var(--charcoal);
+    color: #fff;
+    padding: 32px 32px;
+    border-radius: var(--radius);
+    margin: 40px 0;
+    border-left: 4px solid var(--red);
+  }
+  .punch .punch-label {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: #ff8a8a;
+    margin-bottom: 12px;
+  }
+  .punch h3 {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1.5rem; line-height: 1.3;
+    margin: 0 0 12px;
+    letter-spacing: -0.015em;
+  }
+  .punch p { margin: 0; opacity: 0.92; line-height: 1.55; }
+
+  /* ----- Details (collapsed deep-dive) ----- */
+  details {
+    border: 1px solid var(--gray-line);
+    border-radius: var(--radius);
+    background: #fff;
+    margin: 14px 0;
+    padding: 0;
+  }
+  details summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    list-style: none;
+    user-select: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before {
+    content: "▸ ";
+    display: inline-block;
+    margin-right: 6px;
+    transition: transform 0.15s ease;
+  }
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+  details[open] summary {
+    border-bottom: 1px solid var(--gray-line);
+    color: var(--charcoal);
+  }
+  details .detail-body {
+    padding: 18px 22px 22px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  details .detail-body p { margin: 0 0 12px; }
+  details .detail-body p:last-child { margin-bottom: 0; }
+
+  /* =========================================================================
+     PIPELINE DIAGRAM — pure HTML/CSS (richer than text chips)
+     Shows quan hệ giữa 3 skill: who → what → packaged → portable context.
+     Each step has cmd · question · desc · output file.
+     ========================================================================= */
+  .pipeline-diagram-figure {
+    margin: 8px 0 40px;
+    padding: 0;
+  }
+  .pipe-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1.05fr;
+    gap: 0;
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid var(--gray-line);
+    border-radius: 6px;
+    padding: 24px 22px;
+  }
+  @media (max-width: 720px) {
+    .pipe-flow {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 18px 16px;
+    }
+  }
+  .pf-step {
+    border-top: 3px solid var(--red);
+    padding: 14px 14px 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 0 0 4px 4px;
+    border-left: 1px solid var(--gray-line);
+    border-right: 1px solid var(--gray-line);
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .pf-cmd {
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--red);
+    letter-spacing: 0.02em;
+  }
+  .pf-q {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 1rem;
+    color: var(--charcoal);
+    line-height: 1.3;
+  }
+  .pf-desc {
+    font-family: var(--font-body); font-size: 0.82rem;
+    color: var(--gray-mid);
+    line-height: 1.5;
+    flex-grow: 1;
+  }
+  .pf-out {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--charcoal);
+    background: var(--red-soft);
+    padding: 5px 10px;
+    border-radius: 3px;
+    margin-top: 6px;
+    border-left: 2px solid var(--red);
+  }
+  .pf-out-label {
+    color: var(--red); font-weight: 700;
+    margin-right: 4px;
+  }
+  .pf-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    position: relative;
+  }
+  .pf-arrow::before {
+    content: "→";
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--red);
+    line-height: 1;
+  }
+  .pf-arrow span {
+    font-family: var(--font-mono); font-size: 0.62rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gray-mid);
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+  .pf-arrow-end::before {
+    content: "⇒";
+    font-size: 1.6rem;
+    color: var(--red);
+  }
+  @media (max-width: 720px) {
+    .pf-arrow {
+      flex-direction: row;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .pf-arrow::before { content: "↓"; }
+    .pf-arrow-end::before { content: "⇓"; }
+  }
+  .pf-final {
+    border-top: 3px solid var(--red);
+    border-left: 1px solid var(--red);
+    border-right: 1px solid var(--red);
+    border-bottom: 1px solid var(--red);
+    background: var(--red-soft);
+    padding: 14px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 0 0 4px 4px;
+  }
+  .pf-final-label {
+    font-family: var(--font-mono); font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--red);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pf-final-files {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pf-final-files code {
+    background: #fff;
+    color: var(--charcoal);
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    border: 1px solid var(--gray-line);
+    display: inline-block;
+    width: fit-content;
+  }
+  .pf-final-caption {
+    font-family: var(--font-body); font-size: 0.78rem;
+    color: var(--gray-mid);
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .pipeline-diagram-figure figcaption {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--gray-mid);
+    margin-top: 12px;
+    line-height: 1.55;
+    max-width: 720px;
+  }
+  .pipeline-flow-img {
+    width: 100%;
+    max-width: 880px;
+    display: block;
+    margin: 0 auto 18px;
+    background: #faf7f2;
+    border: 1px solid var(--gray-line);
+    border-radius: 6px;
+  }
+  .pf-legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 1000px;
+    margin: 0 auto;
+    font-family: var(--font-body); font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--charcoal);
+  }
+  @media (max-width: 880px) {
+    .pf-legend { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 580px) {
+    .pf-legend { grid-template-columns: 1fr; }
+  }
+  .pf-legend span {
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--gray-line);
+    border-top: 2px solid var(--red);
+    border-radius: 4px;
+  }
+  .pf-legend code {
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--red); font-weight: 600;
+    background: transparent;
+    padding: 0;
+  }
+  .pf-legend strong {
+    display: block;
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 0.9rem;
+    margin: 2px 0;
+  }
+  .pf-legend .pf-legend-end {
+    background: var(--red-soft, #fdf3f2);
+    border-color: var(--red);
+    border-top-color: var(--red);
+  }
+  .pf-legend .pf-legend-end strong { color: var(--red); }
+
+  /* ----- Footer ----- */
+  footer {
+    border-top: 1px solid var(--gray-soft);
+    padding: 32px 6vw;
+    text-align: center;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--gray-mid);
+    letter-spacing: 0.06em;
+  }
+  footer a { color: var(--red); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="breadcrumb">
+      <a href="../slides.html#slide-21-pipeline">← Slide 21 · Pipeline</a>
+      &nbsp;·&nbsp; FTU2 workshop · 15.05.2026
+    </div>
+    <h1>Cài <span class="red">3 skill</span> trên máy của anh/chị.</h1>
+    <p class="lede">
+      Chọn 1 trong 3 đường — tuỳ tool anh/chị đang dùng. Cả 3 đều free. Output cuối: <code>me.md</code> + <code>tasks-list.md</code> + per-task spec files — paste vào bất kỳ AI nào.
+    </p>
+  </div>
+</div>
+
+<main>
+
+  <figure class="pipeline-diagram-figure">
+    <img class="pipeline-flow-img" src="images/pipeline-3-skill-flow.png" alt="3-skill pipeline: /me → /jobs-to-tasks → /task-extractor → portable AI context" />
+    <div class="pf-legend">
+      <span><code>/me</code> · <strong>Bạn là ai?</strong> · 7 ô · ~15 phút → <code>me.md</code></span>
+      <span><code>/jobs-to-tasks</code> · <strong>Bạn làm gì?</strong> · 2-pass · liệt kê + challenge 6 anti-pattern → <code>tasks-list.md</code></span>
+      <span><code>/task-extractor</code> · <strong>Đóng gói từng việc</strong> · Per-task · ~5 phút mỗi cái → <code>task-N.md</code></span>
+      <span class="pf-legend-end"><strong>= Portable AI context pack</strong> · <code>me.md</code> + <code>tasks-list.md</code> + <code>task-N.md</code> · paste vào bất kỳ AI nào</span>
+    </div>
+    <figcaption>Quan hệ giữa 3 skill — chạy tuần tự. Output skill 1 là context cho skill 2; output skill 2 là input từng-row cho skill 3. Cuối cùng anh/chị có 1 bộ file markdown paste được vào Claude · ChatGPT · Gemini · NotebookLM — AI nào cũng biết anh/chị ngay.</figcaption>
+  </figure>
+
+  <!-- ============================================================
+       Chapter 1 — pick your path
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Chapter 1 · Chọn đường</div>
+    <h2>3 đường cài. Anh/chị đang dùng tool nào?</h2>
+
+    <div class="fit">
+      <div class="fit-card good">
+        <div class="fit-label">PATH A · Claude Desktop ★ khuyến nghị</div>
+        <p>App Mac / Windows. Tải về, đăng nhập, drop skill folder vào — xong. Không terminal, không câu lệnh. Phù hợp 90% giáo viên.</p>
+      </div>
+      <div class="fit-card good">
+        <div class="fit-label">PATH B · claude.ai web</div>
+        <p>Trình duyệt — không cần install gì. Upload skill qua Settings · Capabilities. Phù hợp nếu anh/chị thường làm việc trên trình duyệt.</p>
+      </div>
+    </div>
+    <div class="fit">
+      <div class="fit-card good">
+        <div class="fit-label">PATH C · Prompt trực tiếp (any AI)</div>
+        <p>Không cài skill — paste 3 prompt template từ Discord vào ChatGPT / Claude / Gemini chat. Mất tính re-usable nhưng 0 setup, test thử nhanh.</p>
+      </div>
+      <div class="fit-card bad">
+        <div class="fit-label">KHÔNG nên · ChatGPT custom GPT</div>
+        <p>Custom GPT không có file system riêng cho output, mất context giữa lần chạy — phá vỡ pipeline. Chỉ dùng PATH A/B/C.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Chapter 2 — Path A: Claude Desktop (recommended for faculty)
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Chapter 2 · Path A · ★ khuyến nghị</div>
+    <h2>Claude Desktop — không terminal, không câu lệnh</h2>
+
+    <p><strong>Pre-requisite:</strong> Mac hay Windows · Claude account (free hay Pro) · ~3 phút lần đầu.</p>
+
+    <p><strong>Bước 1 · Tải Claude Desktop:</strong></p>
+    <ol style="line-height: 1.9;">
+      <li>Mở <a href="https://claude.ai/download" target="_blank" style="color: var(--red); font-weight: 600;">claude.ai/download</a></li>
+      <li>Chọn Mac hay Windows · tải về · cài như app bình thường</li>
+      <li>Mở app · đăng nhập bằng Claude account</li>
+    </ol>
+
+    <p><strong>Bước 2 · Tải skill bundle</strong> (1 file zip ~50 KB từ Discord — chứa 3 folder skill).</p>
+    <ol style="line-height: 1.9;">
+      <li>Quét QR Discord trên slide cuối · join channel <code>#ftu2-bộ-môn</code></li>
+      <li>Tải file <code>ftu2-skills.zip</code> · giải nén ra desktop</li>
+      <li>Anh/chị thấy 3 folder: <code>me/</code> · <code>jobs-to-tasks/</code> · <code>task-extractor/</code></li>
+    </ol>
+
+    <p><strong>Bước 3 · Add skill vào Claude Desktop</strong> — 4 click:</p>
+    <figure style="margin: 18px 0 8px; padding: 0;">
+      <img src="img/install-claude-desktop-add-skill.png" alt="Claude Desktop: Customize → Skills → Create skill → Upload a skill" style="width: 100%; max-width: 720px; border: 1px solid var(--gray-line); border-radius: 4px; display: block;" />
+      <figcaption style="font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--gray-mid); margin-top: 8px;">Claude Desktop · Customize → Skills → Create skill → Upload a skill</figcaption>
+    </figure>
+    <ol style="line-height: 1.9;">
+      <li>Sidebar trái · click <strong>Customize</strong> <span style="color: var(--red); font-weight: 600;">①</span></li>
+      <li>Tab <strong>Skills</strong> <span style="color: var(--red); font-weight: 600;">②</span> · panel <strong>Personal skills</strong> hiện ra bên phải</li>
+      <li>Click <strong>+</strong> trên thanh Skills · chọn <strong>Create skill</strong> <span style="color: var(--red); font-weight: 600;">③</span></li>
+      <li>Menu phụ · chọn <strong>Upload a skill</strong> <span style="color: var(--red); font-weight: 600;">④</span> · pick folder <code>me/</code> trên desktop</li>
+      <li>Lặp lại với <code>jobs-to-tasks/</code> và <code>task-extractor/</code></li>
+    </ol>
+
+    <p><strong>Bước 4 · Chạy theo thứ tự</strong> (trong chat mới của Claude Desktop):</p>
+<pre><code><span class="red">&gt;</span> /me
+<span class="dim"># Claude interview anh/chị ~15 phút</span>
+<span class="dim"># Output: me.md · save vào folder anh/chị chọn</span>
+
+<span class="red">&gt;</span> /jobs-to-tasks
+<span class="dim"># 2-pass interview ~15 phút</span>
+<span class="dim"># PASS 1: list các việc lặp · PASS 2: challenge 6 anti-pattern</span>
+<span class="dim"># Output: tasks-list.md</span>
+
+<span class="red">&gt;</span> /task-extractor
+<span class="dim"># Pick 1 row painful nhất · chạy ~5 phút</span>
+<span class="dim"># Output: task-N-&lt;slug&gt;.md (per task)</span></code></pre>
+
+    <p><strong>Output cuối</strong> — folder ~5-10 file markdown trên máy anh/chị. Mở bằng Notes / TextEdit / Notion / bất kỳ trình soạn thảo nào. Copy/paste vào AI chat khác để re-use.</p>
+  </section>
+
+  <!-- ============================================================
+       Chapter 3 — Path B: claude.ai web (browser)
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Chapter 3 · Path B</div>
+    <h2>claude.ai web — chỉ trình duyệt, không cài app</h2>
+
+    <p><strong>Pre-requisite:</strong> Claude Pro account · trình duyệt (Chrome / Safari / Edge) · ~3 phút.</p>
+    <p>Phù hợp nếu anh/chị thường làm việc trên trình duyệt, hoặc dùng máy không cài thêm app được (máy trường, máy mượn).</p>
+
+    <p><strong>Bước 1 · Tải skill bundle</strong> từ Discord (file zip ~50 KB · giải nén ra desktop).</p>
+
+    <p><strong>Bước 2 · Upload skill qua claude.ai:</strong></p>
+    <ol style="line-height: 1.9;">
+      <li>Mở <a href="https://claude.ai" target="_blank" style="color: var(--red); font-weight: 600;">claude.ai</a> · đăng nhập</li>
+      <li>Click avatar góc phải trên · <strong>Settings</strong></li>
+      <li>Sidebar trái · <strong>Capabilities</strong> · section <strong>Skills</strong></li>
+      <li>Click <strong>Upload skill</strong> · chọn folder <code>me/</code> trên desktop</li>
+      <li>Lặp với <code>jobs-to-tasks/</code> và <code>task-extractor/</code></li>
+    </ol>
+
+    <p><strong>Bước 3 · Chạy trong chat:</strong></p>
+<pre><code><span class="dim"># Conversation mới · gõ:</span>
+<span class="red">&gt;</span> Run /me skill
+
+<span class="dim"># Claude pick up skill · interview anh/chị · ra me.md</span>
+<span class="dim"># Copy output ra file me.md trên máy (trình duyệt không tự save)</span>
+
+<span class="dim"># Conversation mới · attach file me.md vừa save:</span>
+<span class="red">&gt;</span> Here's my me.md. Run /jobs-to-tasks.
+
+<span class="dim"># Lặp tương tự cho /task-extractor</span></code></pre>
+
+    <p><strong>Khác biệt với Path A:</strong> trình duyệt không tự save output ra file — phải copy/paste thủ công. Path A (Claude Desktop) tự save vào folder anh/chị chọn.</p>
+  </section>
+
+  <!-- ============================================================
+       Chapter 4 — Path C: prompt trực tiếp (any AI)
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Chapter 4 · Path C</div>
+    <h2>Prompt trực tiếp — chạy trên ChatGPT / Gemini / Claude chat</h2>
+
+    <p><strong>Pre-requisite:</strong> account miễn phí trên bất kỳ AI nào · 0 setup.</p>
+
+    <p><strong>Bước 1 · Tải 3 prompt template</strong> từ Discord (3 file <code>.md</code> mỗi cái ~30-50 dòng).</p>
+
+    <p><strong>Bước 2 · Mở AI chat anh/chị thích, paste prompt 1:</strong></p>
+<pre><code><span class="dim"># prompt-me.md → paste vào AI chat</span>
+<span class="dim"># AI sẽ interview anh/chị 15 phút → ra me.md</span>
+<span class="dim"># Copy output, save về máy.</span>
+
+<span class="dim"># Conversation mới · paste prompt-jobs-to-tasks.md + me.md</span>
+<span class="dim"># AI interview tiếp 15 phút → ra tasks-list.md</span>
+
+<span class="dim"># Conversation mới · paste prompt-task-extractor.md + me.md + 1 row từ tasks-list</span>
+<span class="dim"># AI ra task-N-&lt;slug&gt;.md</span></code></pre>
+
+    <p><strong>Trade-off:</strong> mất tính skill (mỗi lần phải paste prompt lại), nhưng zero setup. Phù hợp test thử trước khi quyết PATH A/B.</p>
+  </section>
+
+  <!-- ============================================================
+       Punch · the verdict
+       ============================================================ -->
+  <div class="punch">
+    <div class="punch-label">Đường nào cho ai · 1 dòng</div>
+    <h3>Mặc định PATH A (Claude Desktop). Trình duyệt? PATH B. Test thử nhanh? PATH C.</h3>
+    <p>Cả 3 ra cùng output (3 file .md). Khác nhau là tự-save (A) vs copy-paste thủ công (B) vs zero-setup-mỗi-lần (C). PATH A cho 90% giáo viên — không cần biết terminal hay câu lệnh.</p>
+  </div>
+
+  <!-- ============================================================
+       Chapter 5 — troubleshooting + deep-dive
+       ============================================================ -->
+  <section class="chapter">
+    <div class="chapter-num">Chapter 5 · Troubleshooting + deep-dive</div>
+    <h2>Mở khi cần</h2>
+
+    <details>
+      <summary>Skill không trigger (Desktop hay web)</summary>
+      <div class="detail-body">
+        <p>Claude pick skill bằng <strong>description match</strong> với prompt anh/chị gõ. Nếu skill không trigger:</p>
+        <p>1. Gõ rõ tên: <code>Run /me skill</code> hoặc <code>Use the me skill</code> — explicit.</p>
+        <p>2. Check skill đã add đầy đủ — Customize · Skills · Personal skills · phải thấy 3 entry: me · jobs-to-tasks · task-extractor.</p>
+        <p>3. Skill chạy ngay sau khi upload — không cần restart app, không cần refresh tab. Mở chat mới là dùng được.</p>
+        <p>4. Nếu vẫn không được — paste thẳng nội dung <code>SKILL.md</code> vào chat đầu tiên: "Follow this skill: ..." rồi mới gõ command.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>jobs-to-tasks skip PASS 2 (challenge)</summary>
+      <div class="detail-body">
+        <p>PASS 2 challenge là phần value-add chính của skill — nó pushback 6 anti-pattern (assumed sequencing · hidden batching · invisible work · conflated tasks · frequency-pain mismatch · output-shape blindness).</p>
+        <p>Nếu AI nhảy thẳng từ PASS 1 ra file mà không hỏi 6 câu challenge — gõ: <code>Run PASS 2 challenge per references/challenge-patterns.md</code>. Skill sẽ quay lại đúng flow.</p>
+        <p>Đừng skip PASS 2. Output không có challenge = list thói quen, không phải task map.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>task-extractor classify sai shape (skill vs project vs MCP)</summary>
+      <div class="detail-body">
+        <p>Skill vs project vs MCP vs scheduled — 4 build shape khác nhau. AI đôi khi default sang "skill" cho mọi thứ.</p>
+        <p>Heuristic nhanh:</p>
+        <p>• <strong>Skill</strong> = lặp đi lặp lại, cùng input/output shape, không cần state giữa các lần chạy.</p>
+        <p>• <strong>Project</strong> = workflow phức tạp, nhiều bước, cần knowledge files.</p>
+        <p>• <strong>MCP</strong> = cần connect đến hệ thống ngoài (CRM · billing · API riêng).</p>
+        <p>• <strong>Scheduled</strong> = chạy theo lịch, không cần ai có mặt.</p>
+        <p>Nếu AI đề xuất sai — gõ: <code>Re-classify per references/upgrade-rules.md, with these constraints: [...]</code>.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Pipeline lần đầu mất bao lâu thật?</summary>
+      <div class="detail-body">
+        <p>Lần đầu — honest estimate:</p>
+        <p>• <code>/me</code> — 15-25 phút. Phần Playbook + Anti-patterns recall-heavy, có thể skip lần đầu, bổ sung sau.</p>
+        <p>• <code>/jobs-to-tasks</code> — 20-30 phút. PASS 2 mất 5-7 phút bổ sung.</p>
+        <p>• <code>/task-extractor</code> — 5-8 phút mỗi task. Lần đầu chạy cho 2-3 task painful nhất là đủ.</p>
+        <p>Tổng lần đầu — 1 giờ. Sau đó update quarterly khoảng 15 phút.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Pipeline output share Discord — privacy?</summary>
+      <div class="detail-body">
+        <p>me.md và tasks-list.md là <strong>personal context</strong> — anh/chị chia sẻ tuỳ ý, không bắt buộc.</p>
+        <p>Cái nên share Discord là <strong>task spec files</strong> (output của <code>/task-extractor</code>) — workflow generic, không có personal data, dùng được cho cả bộ môn. Một người build "/grade-essay-rubric" → cả bộ môn xài.</p>
+        <p>Quy tắc: nếu file chứa "tôi" / "việc của tôi" / số liệu cá nhân → giữ riêng. Nếu file là template generic → share.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============================================================
+       Final CTA
+       ============================================================ -->
+  <div class="punch" style="margin-top: 56px;">
+    <div class="punch-label">Bước tiếp theo</div>
+    <h3>Sau khi cài: chạy /me trước. Đừng nhảy thẳng vào /jobs-to-tasks.</h3>
+    <p>me.md là context cho 2 skill còn lại. Không có me.md → output của 2 skill kia generic, mất 60% giá trị. 15 phút interview /me xứng đáng.</p>
+  </div>
+
+</main>
+
+<footer>
+  <p>FTU2 workshop · 2026-05-15 · <a href="../slides.html">← back to deck</a> · skill source: <code>40-artifacts/skills/</code></p>
+</footer>
+
+<script>
+  // Tab switcher (kept for future expansion if path-tab pattern is added)
+  document.querySelectorAll('.path-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.path;
+      document.querySelectorAll('.path-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.path-pane').forEach(p => p.classList.toggle('active', p.dataset.path === target));
+    });
+  });
+</script>
+
+</body>
+</html>
